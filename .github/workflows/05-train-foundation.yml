@@ -55,7 +55,7 @@ jobs:
           repository: ${{ inputs.model_repository }}
           ref: ${{ inputs.model_ref }}
           path: stroke.model
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - name: Install dependencies
@@ -88,7 +88,7 @@ jobs:
           repository: ${{ inputs.model_repository }}
           ref: ${{ inputs.model_ref }}
           path: stroke.model
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - name: Install
