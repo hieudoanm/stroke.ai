@@ -39,7 +39,7 @@ jobs:
       shard_indices: ${{ steps.indices.outputs.shard_indices }}
       shard_count: ${{ steps.indices.outputs.shard_count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.12'
@@ -99,7 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.12'
@@ -132,7 +132,7 @@ jobs:
       matrix:
         shard_index: ${{ fromJSON(needs.plan.outputs.shard_indices) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.12'
