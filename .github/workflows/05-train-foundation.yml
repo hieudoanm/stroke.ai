@@ -1,4 +1,4 @@
-name: Train stroke foundation model
+name: 05 / Train stroke foundation model
 
 permissions:
   contents: read

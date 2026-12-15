@@ -1,4 +1,4 @@
-name: Preprocess fMRI shards
+name: 04 / Preprocess fMRI shards
 
 permissions:
   contents: read

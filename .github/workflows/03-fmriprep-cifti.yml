@@ -1,4 +1,4 @@
-name: fMRIPrep fsLR CIFTI
+name: 03 / fMRIPrep fsLR CIFTI
 
 permissions:
   contents: read

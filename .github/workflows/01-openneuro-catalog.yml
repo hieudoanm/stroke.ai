@@ -1,4 +1,4 @@
-name: OpenNeuro fMRI catalog
+name: 01 / OpenNeuro fMRI catalog
 
 permissions:
   contents: read

@@ -2,7 +2,7 @@
 
 - The Python project (`stroke-ai` uv package: `src/stroke_ai`, `tests/`, `configs/`, `pyproject.toml`, `uv.lock`) lives in `packages/pipeline`; the marketing site lives in `packages/landing`. Run all uv commands from `packages/pipeline` (or pass `--project packages/pipeline`).
 - Do not download imaging data or run fMRIPrep/training locally. Metadata-only catalogue smoke tests are acceptable.
-- Always use uv for Python environments and commands: install with `uv sync --locked --extra dev`.
+- Always use uv for Python environments and commands: install with `uv sync --locked --extra dev --extra data`.
 - Validate Python changes with `uv run --no-sync pytest -q`.
 - Validate style with `uv run --no-sync ruff check src tests` and `uv run --no-sync ruff format --check src tests`.
 - Validate workflows with `actionlint .github/workflows/*.yml`.

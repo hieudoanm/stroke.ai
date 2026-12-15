@@ -1,4 +1,4 @@
-name: Landing
+name: CI / Landing
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: landing-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-landing-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

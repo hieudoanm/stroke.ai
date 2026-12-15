@@ -3,25 +3,30 @@ import { Inter } from 'next/font/google';
 import type { FC, ReactNode } from 'react';
 import Footer from '@/components/molecules/Footer';
 import Navbar from '@/components/molecules/Navbar';
+import {
+  BASE_PATH,
+  GITHUB_URL,
+  JSON_LD,
+  OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from '@/lib/seo';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
 
-const GITHUB = 'https://github.com/hieudoanm/stroke.ai';
-const BASE = process.env.NODE_ENV === 'production' ? '/stroke.ai' : '';
-const LOGO =
-  process.env.NODE_ENV === 'production' ? '/stroke.ai/logo.svg' : '/logo.svg';
-
-const DESCRIPTION =
-  'stroke.ai catalogues public OpenNeuro fMRI datasets, orchestrates fMRIPrep fsLR CIFTI preprocessing on GitHub Actions, and produces tensor shards for stroke foundation-model training.';
+const LOGO = `${BASE_PATH}/logo.svg`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hieudoanm.github.io/stroke.ai/'),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: 'stroke.ai — OpenNeuro fMRI pipeline',
-    template: '%s — stroke.ai',
+    default: SITE_TITLE,
+    template: `%s — ${SITE_NAME}`,
   },
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   keywords: [
     'stroke',
     'fMRI',
@@ -30,22 +35,46 @@ export const metadata: Metadata = {
     'CIFTI',
     'foundation model',
     'GitHub Actions',
+    'neuroimaging pipeline',
   ],
-  authors: [{ name: 'hieudoanm', url: GITHUB }],
+  authors: [{ name: 'hieudoanm', url: GITHUB_URL }],
+  creator: 'hieudoanm',
+  publisher: 'hieudoanm',
   category: 'science',
+  alternates: { canonical: SITE_URL },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   formatDetection: { email: false, telephone: false, address: false },
   openGraph: {
-    siteName: 'stroke.ai',
+    siteName: SITE_NAME,
     type: 'website',
-    title: 'stroke.ai — OpenNeuro fMRI pipeline',
-    description: DESCRIPTION,
-    url: 'https://hieudoanm.github.io/stroke.ai/',
-    images: [`${BASE}/og.png`],
+    locale: 'en_US',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    images: [OG_IMAGE],
   },
-  twitter: { card: 'summary_large_image', images: [`${BASE}/og.png`] },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE.url],
+  },
   icons: {
-    icon: [{ url: `${BASE}/favicon.svg`, type: 'image/svg+xml' }],
+    icon: [
+      { url: `${BASE_PATH}/favicon.svg`, type: 'image/svg+xml' },
+      { url: `${BASE_PATH}/favicon.ico`, sizes: 'any' },
+    ],
   },
+  manifest: `${BASE_PATH}/manifest.webmanifest`,
 };
 
 const NAV_LINKS = [
@@ -64,12 +93,16 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
     suppressHydrationWarning
     className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}>
     <body className="bg-base-100 text-base-content m-0 leading-relaxed">
-      <Navbar logoSrc={LOGO} links={NAV_LINKS} githubUrl={GITHUB} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
+      <Navbar logoSrc={LOGO} links={NAV_LINKS} githubUrl={GITHUB_URL} />
       {children}
       <Footer
         name="stroke.ai"
         tagline="OpenNeuro fMRI infrastructure"
-        githubUrl={GITHUB}
+        githubUrl={GITHUB_URL}
       />
     </body>
   </html>

@@ -1,4 +1,4 @@
-name: OpenNeuro production preprocessing
+name: 02 / OpenNeuro production preprocessing
 
 permissions:
   contents: read

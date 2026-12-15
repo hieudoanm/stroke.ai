@@ -40,7 +40,7 @@ The Python project lives in `packages/pipeline`:
 
 ```bash
 cd packages/pipeline
-uv sync --locked --extra dev
+uv sync --locked --extra dev --extra data
 
 # Query a few datasets; no imaging data are downloaded.
 uv run --no-sync stroke-ai catalog --max-datasets 5 --include-files --output artifacts/catalog.jsonl
@@ -150,7 +150,7 @@ The end-to-end production path is:
 
 ```bash
 cd packages/pipeline
-uv sync --locked --extra dev
+uv sync --locked --extra dev --extra data
 uv run --no-sync pytest
 uv run --no-sync ruff check src tests
 uv run --no-sync ruff format --check src tests

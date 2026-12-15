@@ -8,7 +8,7 @@ CI, self-hosted runners, artifacts, and GitHub Pages.
   group cancels superseded runs.
 - `lint` job (`ubuntu-latest`): `uvx ruff@0.15.8 check` +
   `format --check` over `packages/pipeline/{src,tests}`.
-- `test` job: `uv sync --locked --project packages/pipeline --extra dev`
+- `test` job: `uv sync --locked --project packages/pipeline --extra dev --extra data`
   then `pytest packages/pipeline/tests`.
 - Pre-commit hooks (husky + lint-staged + commitlint) enforce prettier
   and ruff locally before commits reach CI.
