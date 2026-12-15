@@ -36,43 +36,77 @@ training tensors are counted. Start with the `smoke` mode and a small dataset al
 
 ## Local usage (metadata only)
 
+The Python project lives in `packages/pipeline`:
+
 ```bash
-python -m venv .venv
-. .venv/bin/activate
-pip install -e '.[dev]'
+cd packages/pipeline
+uv sync --locked --extra dev
 
 # Query a few datasets; no imaging data are downloaded.
-stroke-ai catalog --max-datasets 5 --include-files --output artifacts/catalog.jsonl
-stroke-ai summarize artifacts/catalog.jsonl
-stroke-ai plan artifacts/catalog.jsonl --output artifacts/shards.json --shard-gb 25
+uv run --no-sync stroke-ai catalog --max-datasets 5 --include-files --output artifacts/catalog.jsonl
+uv run --no-sync stroke-ai summarize artifacts/catalog.jsonl
+uv run --no-sync stroke-ai plan artifacts/catalog.jsonl --output artifacts/shards.json --shard-gb 25
 ```
 
 The direct module form also works:
 
 ```bash
-python -m stroke_ai catalog --max-datasets 5 --include-files --output artifacts/catalog.jsonl
+uv run --no-sync python -m stroke_ai catalog --max-datasets 5 --include-files --output artifacts/catalog.jsonl
 ```
 
 ## GitHub Actions
 
-| Workflow | Runner | Purpose |
-| --- | --- | --- |
-| `CI` | `ubuntu-latest` | lint and unit tests only |
-| `OpenNeuro fMRI catalog` | `ubuntu-latest` | weekly/manual metadata catalogue and shard-plan artifacts |
-| `Preprocess fMRI shards` | hosted smoke / self-hosted production | download already-available derivative inputs and write windowed tensors |
-| `fMRIPrep fsLR CIFTI` | self-hosted production | targeted complete-BIDS fMRIPrep for explicitly listed datasets |
-| `OpenNeuro production preprocessing` | self-hosted production | corpus-scale selection/chunking of every catalogued dataset needing fMRIPrep |
-| `Train stroke foundation model` | hosted smoke / self-hosted production | train the companion `stroke.model` masked autoencoder |
+| Workflow                             | Runner                                | Purpose                                                                       |
+| ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
+| `CI`                                 | `ubuntu-latest`                       | lint and unit tests only                                                      |
+| `OpenNeuro fMRI catalog`             | `ubuntu-latest`                       | weekly/manual metadata catalogue and shard-plan artifacts                     |
+| `Preprocess fMRI shards`             | hosted smoke / self-hosted production | download already-available derivative inputs and write windowed tensors       |
+| `fMRIPrep fsLR CIFTI`                | self-hosted production                | targeted complete-BIDS fMRIPrep for explicitly listed datasets                |
+| `OpenNeuro production preprocessing` | self-hosted production                | corpus-scale selection/chunking of every catalogued dataset needing fMRIPrep  |
+| `Train stroke foundation model`      | hosted smoke / self-hosted production | train the companion `stroke.model` masked autoencoder                         |
+| `Landing`                            | `ubuntu-latest`                       | lint, typecheck, build, and deploy the one-page pipeline site to GitHub Pages |
+
+The `scripts/` directory contains GitHub CLI dispatch wrappers. Pipeline stages live in
+`scripts/pipeline/` numbered in pipeline order (`01` catalog → `05` training); `ci.sh` triggers
+CI. The middle stages are not all mandatory: use `02` for corpus-scale raw-BIDS preprocessing,
+`03` for targeted fMRIPrep runs or reruns, and `04` when suitable derivatives already exist.
+Inputs are passed as workflow `key=value` pairs, and `--dry-run` prints the underlying
+`gh workflow run` command without triggering it:
+
+```bash
+scripts/ci.sh --watch
+scripts/pipeline/01-openneuro-catalog.sh max_datasets=20 --watch
+scripts/pipeline/02-openneuro-production.sh dataset_ids=ds000001 max_datasets=1 --dry-run
+scripts/pipeline/03-fmriprep-cifti.sh dataset_ids=ds000001 --dry-run
+scripts/pipeline/04-preprocess-fmri.sh mode=smoke dataset_ids=ds000001 --watch
+scripts/pipeline/05-train-foundation.sh mode=smoke epochs=1 --watch
+```
+
+The root `Makefile` wraps the numbered pipeline dispatches:
+
+```bash
+make run 1 DRY_RUN=1   # preview catalogue dispatch
+make run 2             # corpus-scale preprocessing pilot
+make run 3             # targeted fMRIPrep
+make run 4             # derivative preprocessing smoke run
+make run 5 WATCH=1     # training smoke run and watch it
+```
+
+Override inputs as make variables, for example
+`make run 3 DATASET_IDS=ds000001,ds000002 DRY_RUN=1`.
+
+The scripts default to repository `hieudoanm/stroke.ai` and the current local branch. Override
+with `--repo owner/repository`, `--ref branch`, `STROKE_AI_REPO`, or `STROKE_AI_REF`.
 
 Set these repository variables/secrets before production runs:
 
-| Name | Kind | Purpose |
-| --- | --- | --- |
-| `STROKE_MODEL_REPOSITORY` | variable | default `hieudoanm/stroke.model` |
-| `STROKE_MODEL_REF` | variable | branch/tag/commit to install |
-| `DATA_BUCKET_URI` | variable | optional object-store prefix such as `s3://bucket/stroke-ai` |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` | secrets | only when using private S3 storage |
-| `FREESURFER_LICENSE_B64` | secret | required if raw BOLD is preprocessed with fMRIPrep |
+| Name                                                               | Kind     | Purpose                                                      |
+| ------------------------------------------------------------------ | -------- | ------------------------------------------------------------ |
+| `STROKE_MODEL_REPOSITORY`                                          | variable | default `hieudoanm/stroke.model`                             |
+| `STROKE_MODEL_REF`                                                 | variable | branch/tag/commit to install                                 |
+| `DATA_BUCKET_URI`                                                  | variable | optional object-store prefix such as `s3://bucket/stroke-ai` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` | secrets  | only when using private S3 storage                           |
+| `FREESURFER_LICENSE_B64`                                           | secret   | required if raw BOLD is preprocessed with fMRIPrep           |
 
 Artifacts are appropriate for catalogues, plans, small smoke tensors, metrics, and checkpoints.
 They are not appropriate as the primary store for the complete imaging corpus.
@@ -115,10 +149,21 @@ The end-to-end production path is:
 ## Development
 
 ```bash
-pip install -e '.[dev]'
-pytest
-ruff check src tests
-ruff format --check src tests
+cd packages/pipeline
+uv sync --locked --extra dev
+uv run --no-sync pytest
+uv run --no-sync ruff check src tests
+uv run --no-sync ruff format --check src tests
 ```
 
 The tests use mocked GraphQL responses and synthetic manifests. They do not download imaging data.
+
+The one-page pipeline site lives in `packages/landing`:
+
+```bash
+pnpm install
+pnpm --filter @stroke-ai/landing run dev
+pnpm --filter @stroke-ai/landing run lint
+pnpm --filter @stroke-ai/landing run typecheck
+pnpm --filter @stroke-ai/landing run build
+```

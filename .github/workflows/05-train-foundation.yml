@@ -1,0 +1,117 @@
+name: Train stroke foundation model
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Smoke trains tiny synthetic data on CPU; production expects mounted tensors/GPUs'
+        type: choice
+        options: [smoke, production]
+        default: smoke
+      model_repository:
+        description: 'GitHub repository containing stroke.model'
+        required: false
+        default: 'hieudoanm/stroke.model'
+      model_ref:
+        description: 'stroke.model branch, tag, or commit'
+        required: false
+        default: 'master'
+      data_root:
+        description: 'Production tensor root on the runner'
+        required: false
+        default: '/mnt/stroke-ai/tensors'
+      output_root:
+        description: 'Production output root on the runner'
+        required: false
+        default: '/mnt/stroke-ai/runs'
+      epochs:
+        description: 'Training epochs'
+        required: false
+        default: '1'
+      nproc_per_node:
+        description: 'GPUs/processes per production node'
+        required: false
+        default: '1'
+      model_config:
+        description: 'stroke.model size preset for production training (smoke mode always uses smoke)'
+        type: choice
+        options: [xtiny, tiny, small, base, large]
+        default: base
+
+jobs:
+  smoke-train:
+    if: ${{ inputs.mode == 'smoke' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: stroke.ai
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.model_repository }}
+          ref: ${{ inputs.model_ref }}
+          path: stroke.model
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: uv sync --locked --project stroke.model --extra dev
+      - name: Train one synthetic smoke epoch
+        env:
+          EPOCHS: ${{ inputs.epochs }}
+        run: |
+          uv run --no-sync --project stroke.model python -m stroke_model.train \
+            --synthetic \
+            --epochs "$EPOCHS" \
+            --output-root runs/smoke \
+            --model-config smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stroke-model-smoke-run
+          path: runs/smoke
+          retention-days: 7
+
+  production-train:
+    if: ${{ inputs.mode == 'production' }}
+    runs-on: [self-hosted, linux, x64, gpu, large-storage]
+    timeout-minutes: 4320
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: stroke.ai
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.model_repository }}
+          ref: ${{ inputs.model_ref }}
+          path: stroke.model
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: uv sync --locked --project stroke.model
+      - name: Train
+        env:
+          DATA_ROOT: ${{ inputs.data_root }}
+          OUTPUT_ROOT: ${{ inputs.output_root }}
+          EPOCHS: ${{ inputs.epochs }}
+          NPROC: ${{ inputs.nproc_per_node }}
+          MODEL_CONFIG: ${{ inputs.model_config }}
+        run: |
+          uv run --no-sync --project stroke.model torchrun --standalone --nproc_per_node="$NPROC" \
+            -m stroke_model.train \
+            --data-root "$DATA_ROOT" \
+            --output-root "$OUTPUT_ROOT" \
+            --epochs "$EPOCHS" \
+            --model-config "$MODEL_CONFIG"
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+        run: aws s3 sync "${OUTPUT_ROOT}" "${DATA_BUCKET_URI}/runs/$(date +%Y%m%dT%H%M%SZ)" --only-show-errors
