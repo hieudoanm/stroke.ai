@@ -42,7 +42,7 @@ jobs:
       chunks: ${{ steps.parse.outputs.chunks }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - name: Parse dataset matrix
@@ -74,7 +74,7 @@ jobs:
         dataset_chunk: ${{ fromJSON(needs.datasets.outputs.chunks) }}
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - name: Install metadata/tensor tools
