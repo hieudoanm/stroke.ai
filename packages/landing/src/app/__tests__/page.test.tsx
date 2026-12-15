@@ -11,9 +11,9 @@ describe('Home page', () => {
         name: 'OpenNeuro fMRI, prepared for stroke foundation-model training.',
       })
     ).toBeInTheDocument();
+    expect(screen.getByText('960')).toBeInTheDocument();
+    expect(screen.getByText('44k')).toBeInTheDocument();
     expect(screen.getByText('91k')).toBeInTheDocument();
-    expect(screen.getByText('1 Hz')).toBeInTheDocument();
-    expect(screen.getByText('16 s')).toBeInTheDocument();
     expect(screen.getByText('Metadata in. Tensors out.')).toBeInTheDocument();
   });
 
@@ -52,12 +52,8 @@ describe('Home page', () => {
       })
     ).toBeInTheDocument();
     expect(screen.getByText('self-hosted GPU runner')).toBeInTheDocument();
-    expect(
-      screen.getByText(/scripts\/openneuro-catalog\.sh/)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/scripts\/train-foundation\.sh/)
-    ).toBeInTheDocument();
+    expect(screen.getAllByText('DRY_RUN=').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('TRAIN_MODE=').length).toBeGreaterThan(0);
   });
 
   it('renders features and the closing CTA', () => {

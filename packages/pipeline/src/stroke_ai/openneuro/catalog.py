@@ -96,6 +96,8 @@ def catalog_datasets(
     client = client or OpenNeuroClient()
     if dataset_ids:
         nodes = [node for dataset_id in dataset_ids if (node := client.dataset(dataset_id))]
+        if max_datasets is not None:
+            nodes = nodes[:max_datasets]
     else:
         nodes = list(
             client.datasets(modality=modality, page_size=page_size, max_datasets=max_datasets)

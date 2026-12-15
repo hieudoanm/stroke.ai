@@ -2,6 +2,11 @@
   "name": "@stroke.ai/workspace",
   "private": true,
   "scripts": {
+    "dev": "pnpm --filter @stroke.ai/landing dev",
+    "lint": "pnpm --filter @stroke.ai/landing lint",
+    "build": "pnpm --filter @stroke.ai/landing build",
+    "format": "pnpm --filter @stroke.ai/landing format",
+    "typecheck": "pnpm --filter @stroke.ai/landing typecheck",
     "prepare": "husky || true"
   },
   "devDependencies": {

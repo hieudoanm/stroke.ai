@@ -1,6 +1,6 @@
 {
-  "name": "@stroke-ai/landing",
-  "version": "0.1.0",
+  "name": "@stroke.ai/landing",
+  "version": "0.0.1",
   "private": true,
   "packageManager": "pnpm@12.29.0",
   "scripts": {

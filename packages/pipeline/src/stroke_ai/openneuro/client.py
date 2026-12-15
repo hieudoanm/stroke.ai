@@ -119,6 +119,9 @@ class OpenNeuroClient:
                     payload = json.loads(response.read().decode())
                 if errors := payload.get("errors"):
                     message = "; ".join(str(error.get("message", error)) for error in errors)
+                    if data := payload.get("data"):
+                        LOGGER.warning("OpenNeuro returned partial data with errors: %s", message)
+                        return data
                     raise OpenNeuroError(f"OpenNeuro GraphQL error: {message}")
                 return payload.get("data") or {}
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
@@ -154,7 +157,7 @@ class OpenNeuroClient:
             connection = data.get("datasets") or {}
             edges = connection.get("edges") or []
             for edge in edges:
-                node = edge.get("node")
+                node = (edge or {}).get("node")
                 if node:
                     yielded += 1
                     yield node

@@ -1,14 +1,51 @@
 # stroke.ai
 
 Data and orchestration infrastructure for training a stroke-focused brain foundation model from
-functional MRI. The repository is intentionally lightweight locally: it discovers every public
-OpenNeuro MRI dataset, identifies BOLD and CIFTI/fsLR inputs, produces deterministic shards, and
-leaves heavy downloads, preprocessing, and training to GitHub Actions runners.
+functional MRI. The repository is intentionally lightweight locally: it catalogues a fixed,
+explicit registry of OpenNeuro datasets, identifies BOLD and CIFTI/fsLR inputs, produces
+deterministic shards, and leaves heavy downloads, preprocessing, and training to GitHub Actions
+runners.
 
 The companion model implementation lives in
 [`stroke.model`](https://github.com/hieudoanm/stroke.model). Its architecture is informed by Meta's
 Universal Brain Model: windowed fMRI is tokenized over space and time, encoded by a transformer,
 and pretrained with masked reconstruction.
+
+## Workflow status
+
+| No. | Name                               | Description                                                                       | Status                                                                                                                                                                                                                                                         |
+| --- | ---------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | OpenNeuro fMRI catalog             | Inventory the fixed dataset registry and build shard-plan artifacts.              | [![01 catalog](https://img.shields.io/github/actions/workflow/status/hieudoanm/stroke.ai/01-openneuro-catalog.yml?branch=master&style=flat&label=01%20catalog)](https://github.com/hieudoanm/stroke.ai/actions/workflows/01-openneuro-catalog.yml)             |
+| 02  | OpenNeuro production preprocessing | Run corpus-scale preprocessing for registered or explicitly selected datasets.    | [![02 production](https://img.shields.io/github/actions/workflow/status/hieudoanm/stroke.ai/02-openneuro-production.yml?branch=master&style=flat&label=02%20production)](https://github.com/hieudoanm/stroke.ai/actions/workflows/02-openneuro-production.yml) |
+| 03  | fMRIPrep fsLR CIFTI                | Run targeted complete-BIDS fMRIPrep for registered or explicitly listed datasets. | [![03 fMRIPrep](https://img.shields.io/github/actions/workflow/status/hieudoanm/stroke.ai/03-fmriprep-cifti.yml?branch=master&style=flat&label=03%20fMRIPrep)](https://github.com/hieudoanm/stroke.ai/actions/workflows/03-fmriprep-cifti.yml)                 |
+| 04  | Preprocess fMRI shards             | Tensorize already-available derivative inputs into fixed-length shards.           | [![04 preprocess](https://img.shields.io/github/actions/workflow/status/hieudoanm/stroke.ai/04-preprocess-fmri.yml?branch=master&style=flat&label=04%20preprocess)](https://github.com/hieudoanm/stroke.ai/actions/workflows/04-preprocess-fmri.yml)           |
+| 05  | Train stroke foundation model      | Run smoke or production training for the companion `stroke.model`.                | [![05 train](https://img.shields.io/github/actions/workflow/status/hieudoanm/stroke.ai/05-train-foundation.yml?branch=master&style=flat&label=05%20train)](https://github.com/hieudoanm/stroke.ai/actions/workflows/05-train-foundation.yml)                   |
+
+## OpenNeuro datasets in use
+
+The pipeline uses a fixed, explicit dataset registry. The current metadata scan examined 1,214
+public OpenNeuro MRI dataset nodes and retained **960 datasets** with qualifying BOLD or CIFTI
+inputs, covering approximately **44,002 participants**. The complete accession list is checked in at
+[`packages/pipeline/configs/catalog/openneuro_fmri.yaml`](packages/pipeline/configs/catalog/openneuro_fmri.yaml).
+
+Example registry entries:
+
+| Dataset                                               | Name                                     |
+| ----------------------------------------------------- | ---------------------------------------- |
+| [`ds000001`](https://openneuro.org/datasets/ds000001) | ds001                                    |
+| [`ds000002`](https://openneuro.org/datasets/ds000002) | Classification learning                  |
+| [`ds000031`](https://openneuro.org/datasets/ds000031) | MyConnectome                             |
+| [`ds000105`](https://openneuro.org/datasets/ds000105) | Visual object recognition                |
+| [`ds000117`](https://openneuro.org/datasets/ds000117) | Multisubject, multimodal face processing |
+
+Refresh the list with metadata-only scans—no imaging data are downloaded:
+
+```bash
+scripts/update-openneuro-registry.sh
+```
+
+For one-off pilots, pass explicit `dataset_ids`/`DATASET_IDS` overrides rather than editing the
+registry.
 
 ## What is built here
 
@@ -31,8 +68,9 @@ all OpenNeuro fMRI data. The production workflows therefore target self-hosted r
 `linux,x64,gpu,large-storage`. GitHub Actions is the control plane; compute and storage must be
 attached by the repository owner or connected cloud/object-storage infrastructure.
 
-A full-academy-scale corpus can also exceed hundreds of terabytes once raw data, derivatives, and
-training tensors are counted. Start with the `smoke` mode and a small dataset allowlist.
+The discovered corpus is large: the registry's source and derivative BOLD inventory is roughly
+93 TB before training tensors, including about 74 TB of raw BOLD and 17 TB of preprocessed
+volumetric BOLD. Start with `smoke` mode or explicit pilot IDs before launching production runs.
 
 ## Local usage (metadata only)
 
@@ -43,7 +81,7 @@ cd packages/pipeline
 uv sync --locked --extra dev --extra data
 
 # Query a few datasets; no imaging data are downloaded.
-uv run --no-sync stroke-ai catalog --max-datasets 5 --include-files --output artifacts/catalog.jsonl
+uv run --no-sync stroke-ai catalog --dataset-ids ds000001 --include-files --output artifacts/catalog.jsonl
 uv run --no-sync stroke-ai summarize artifacts/catalog.jsonl
 uv run --no-sync stroke-ai plan artifacts/catalog.jsonl --output artifacts/shards.json --shard-gb 25
 ```
@@ -51,7 +89,7 @@ uv run --no-sync stroke-ai plan artifacts/catalog.jsonl --output artifacts/shard
 The direct module form also works:
 
 ```bash
-uv run --no-sync python -m stroke_ai catalog --max-datasets 5 --include-files --output artifacts/catalog.jsonl
+uv run --no-sync python -m stroke_ai catalog --dataset-ids ds000001 --include-files --output artifacts/catalog.jsonl
 ```
 
 ## GitHub Actions
@@ -61,8 +99,8 @@ uv run --no-sync python -m stroke_ai catalog --max-datasets 5 --include-files --
 | `CI`                                 | `ubuntu-latest`                       | lint and unit tests only                                                      |
 | `OpenNeuro fMRI catalog`             | `ubuntu-latest`                       | weekly/manual metadata catalogue and shard-plan artifacts                     |
 | `Preprocess fMRI shards`             | hosted smoke / self-hosted production | download already-available derivative inputs and write windowed tensors       |
-| `fMRIPrep fsLR CIFTI`                | self-hosted production                | targeted complete-BIDS fMRIPrep for explicitly listed datasets                |
-| `OpenNeuro production preprocessing` | self-hosted production                | corpus-scale selection/chunking of every catalogued dataset needing fMRIPrep  |
+| `fMRIPrep fsLR CIFTI`                | self-hosted production                | targeted complete-BIDS fMRIPrep for registered or explicitly listed datasets  |
+| `OpenNeuro production preprocessing` | self-hosted production                | corpus-scale selection/chunking of registered datasets needing fMRIPrep       |
 | `Train stroke foundation model`      | hosted smoke / self-hosted production | train the companion `stroke.model` masked autoencoder                         |
 | `Landing`                            | `ubuntu-latest`                       | lint, typecheck, build, and deploy the one-page pipeline site to GitHub Pages |
 
@@ -86,14 +124,15 @@ The root `Makefile` wraps the numbered pipeline dispatches:
 
 ```bash
 make run 1 DRY_RUN=1   # preview catalogue dispatch
-make run 2             # corpus-scale preprocessing pilot
-make run 3             # targeted fMRIPrep
+make run 2             # corpus-scale preprocessing for the fixed registry
+make run 3             # chunked fMRIPrep for the fixed registry
 make run 4             # derivative preprocessing smoke run
 make run 5 WATCH=1     # training smoke run and watch it
 ```
 
 Override inputs as make variables, for example
-`make run 3 DATASET_IDS=ds000001,ds000002 DRY_RUN=1`.
+`make run 3 DATASET_IDS=ds000001,ds000002 DRY_RUN=1` or
+`make run 5 TRAIN_MODE=production MODEL_CONFIG=small`.
 
 The scripts default to repository `hieudoanm/stroke.ai` and the current local branch. Override
 with `--repo owner/repository`, `--ref branch`, `STROKE_AI_REPO`, or `STROKE_AI_REF`.
@@ -127,12 +166,16 @@ files are not treated as model-ready foundation inputs.
 
 The end-to-end production path is:
 
-1. run `OpenNeuro fMRI catalog` to inventory the corpus;
+1. run `OpenNeuro fMRI catalog` to inventory the fixed dataset registry;
 2. run `OpenNeuro production preprocessing` (or targeted `fMRIPrep fsLR CIFTI`) for datasets that
    do not already provide suitable fsLR derivatives;
 3. use `Preprocess fMRI shards` only for datasets with suitable existing derivatives;
 4. synchronize tensor shards to object storage;
 5. run `Train stroke foundation model` on the mounted/synchronized tensor root.
+
+fMRIPrep jobs write below `tensors/fmriprep/`; derivative shard jobs write below `tensors/shard-*`.
+`stroke.model` recursively consumes every `.npz` below the configured tensor root, so a production
+training run uses all registered datasets that have produced tensors.
 
 ## Scientific cautions
 
@@ -162,8 +205,8 @@ The one-page pipeline site lives in `packages/landing`:
 
 ```bash
 pnpm install
-pnpm --filter @stroke-ai/landing run dev
-pnpm --filter @stroke-ai/landing run lint
-pnpm --filter @stroke-ai/landing run typecheck
-pnpm --filter @stroke-ai/landing run build
+pnpm --filter @stroke.ai/landing run dev
+pnpm --filter @stroke.ai/landing run lint
+pnpm --filter @stroke.ai/landing run typecheck
+pnpm --filter @stroke.ai/landing run build
 ```

@@ -12,17 +12,17 @@ on:
         options: [smoke, production]
         default: smoke
       dataset_ids:
-        description: 'Comma-separated dataset IDs for smoke/targeted runs; empty uses existing catalog artifact'
+        description: 'Optional comma-separated override; empty uses the catalog artifact or fixed dataset registry'
         required: false
-        default: 'ds000001'
+        default: ''
       catalog_run_id:
         description: 'Optional workflow run ID containing openneuro-fmri-catalog'
         required: false
         default: ''
       max_files_per_dataset:
-        description: 'Cap input files per dataset'
+        description: 'Optional cap input files per dataset; empty means no cap in production'
         required: false
-        default: '1'
+        default: ''
       shard_gb:
         description: 'Maximum input bytes per shard'
         required: false
@@ -36,7 +36,7 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      shard_indices: ${{ steps.indices.outputs.shard_indices }}
+      shard_chunks: ${{ steps.indices.outputs.shard_chunks }}
       shard_count: ${{ steps.indices.outputs.shard_count }}
     steps:
       - uses: actions/checkout@v7
@@ -57,26 +57,37 @@ jobs:
           DATASET_IDS: ${{ inputs.dataset_ids }}
         run: |
           mkdir -p artifacts
+          if [ -z "$DATASET_IDS" ]; then DATASET_IDS="$(scripts/openneuro-dataset-ids.sh)"; fi
           if [ -f openneuro-fmri-catalog.tar.gz ]; then
             tar -xzf openneuro-fmri-catalog.tar.gz -C artifacts
           elif [ -n "$DATASET_IDS" ]; then
             uv run --no-sync --project packages/pipeline stroke-ai catalog --dataset-ids "$DATASET_IDS" --include-files \
               --output artifacts/openneuro_fmri_catalog.jsonl
           else
-            echo "Provide dataset_ids or catalog_run_id" >&2
+            echo "Provide dataset_ids, catalog_run_id, or a fixed dataset registry" >&2
             exit 2
           fi
       - name: Build shard plan
         env:
           MAX_FILES: ${{ inputs.max_files_per_dataset }}
+          MODE: ${{ inputs.mode }}
           SHARD_GB: ${{ inputs.shard_gb }}
         run: |
-          uv run --no-sync --project packages/pipeline stroke-ai plan artifacts/openneuro_fmri_catalog.jsonl \
-            --output artifacts/openneuro_fmri_shards.json \
-            --shard-gb "$SHARD_GB" \
-            --prefer cifti \
-            --include-raw-fallback \
-            --max-files-per-dataset "$MAX_FILES"
+          args=(
+            artifacts/openneuro_fmri_catalog.jsonl
+            --output artifacts/openneuro_fmri_shards.json
+            --shard-gb "$SHARD_GB"
+            --prefer cifti
+          )
+          if [ "$MODE" = "smoke" ]; then
+            args+=(--include-raw-fallback)
+          else
+            args+=(--no-include-raw-fallback)
+          fi
+          effective_max_files="$MAX_FILES"
+          if [ -z "$effective_max_files" ] && [ "$MODE" = "smoke" ]; then effective_max_files=1; fi
+          if [ -n "$effective_max_files" ]; then args+=(--max-files-per-dataset "$effective_max_files"); fi
+          uv run --no-sync --project packages/pipeline stroke-ai plan "${args[@]}"
       - name: Export shard matrix
         id: indices
         run: |
@@ -84,7 +95,10 @@ jobs:
           import json
           plan=json.load(open('artifacts/openneuro_fmri_shards.json'))
           indices=[s['index'] for s in plan.get('shards', [])]
-          print('shard_indices=' + json.dumps(indices))
+          # GitHub matrices are limited to 256 jobs; enlarge chunks rather than dropping shards.
+          size=max(1, -(-len(indices) // 256)) if indices else 1
+          chunks=[','.join(str(i) for i in indices[index:index+size]) for index in range(0,len(indices),size)]
+          print('shard_chunks=' + json.dumps(chunks))
           print('shard_count=' + str(len(indices)))
           PY
       - uses: actions/upload-artifact@v4
@@ -129,8 +143,9 @@ jobs:
     timeout-minutes: 720
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        shard_index: ${{ fromJSON(needs.plan.outputs.shard_indices) }}
+        shard_chunk: ${{ fromJSON(needs.plan.outputs.shard_chunks) }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
@@ -142,16 +157,21 @@ jobs:
           path: artifacts
       - run: |
           uv sync --locked --project packages/pipeline --extra data
-      - name: Download and tensorize shard
+      - name: Download and tensorize shard chunk
         env:
           STORAGE_ROOT: ${{ inputs.storage_root }}
+          SHARD_CHUNK: ${{ matrix.shard_chunk }}
         run: |
-          mkdir -p "${STORAGE_ROOT}/raw" "${STORAGE_ROOT}/tensors/shard-${{ matrix.shard_index }}"
-          uv run --no-sync --project packages/pipeline stroke-ai download artifacts/openneuro_fmri_shards.json \
-            --shard-index ${{ matrix.shard_index }} --output-root "${STORAGE_ROOT}/raw" --workers 8
-          uv run --no-sync --project packages/pipeline stroke-ai preprocess artifacts/openneuro_fmri_shards.json \
-            --shard-index ${{ matrix.shard_index }} --input-root "${STORAGE_ROOT}/raw" \
-            --output-dir "${STORAGE_ROOT}/tensors/shard-${{ matrix.shard_index }}"
+          mkdir -p "${STORAGE_ROOT}/raw" "${STORAGE_ROOT}/tensors"
+          IFS=',' read -ra shard_indices <<< "$SHARD_CHUNK"
+          for shard_index in "${shard_indices[@]}"; do
+            mkdir -p "${STORAGE_ROOT}/tensors/shard-${shard_index}"
+            uv run --no-sync --project packages/pipeline stroke-ai download artifacts/openneuro_fmri_shards.json \
+              --shard-index "$shard_index" --output-root "${STORAGE_ROOT}/raw" --workers 8
+            uv run --no-sync --project packages/pipeline stroke-ai preprocess artifacts/openneuro_fmri_shards.json \
+              --shard-index "$shard_index" --input-root "${STORAGE_ROOT}/raw" \
+              --output-dir "${STORAGE_ROOT}/tensors/shard-${shard_index}"
+          done
       - name: Optional object-store sync
         if: ${{ vars.DATA_BUCKET_URI != '' }}
         env:
@@ -160,6 +180,10 @@ jobs:
           AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
           DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
           STORAGE_ROOT: ${{ inputs.storage_root }}
+          SHARD_CHUNK: ${{ matrix.shard_chunk }}
         run: |
-          aws s3 sync "${STORAGE_ROOT}/tensors/shard-${{ matrix.shard_index }}" \
-            "${DATA_BUCKET_URI}/tensors/shard-${{ matrix.shard_index }}" --only-show-errors
+          IFS=',' read -ra shard_indices <<< "$SHARD_CHUNK"
+          for shard_index in "${shard_indices[@]}"; do
+            aws s3 sync "${STORAGE_ROOT}/tensors/shard-${shard_index}" \
+              "${DATA_BUCKET_URI}/tensors/shard-${shard_index}" --only-show-errors
+          done

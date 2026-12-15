@@ -17,19 +17,20 @@ endif
 
 # Shared workflow inputs. Override on the command line, for example:
 # make run 3 DATASET_IDS=ds000001,ds000002 DRY_RUN=1
-DATASET_IDS ?= ds000001
+REGISTRY_DATASET_IDS := $(shell scripts/openneuro-dataset-ids.sh)
+DATASET_IDS ?= $(REGISTRY_DATASET_IDS)
 CATALOG_RUN_ID ?=
 IMAGE ?= nipreps/fmriprep:25.2.8
 STORAGE_ROOT ?= /mnt/stroke-ai
 
 # Step 1: OpenNeuro catalogue
-CATALOG_DATASET_IDS ?=
-CATALOG_MAX_DATASETS ?= 20
+CATALOG_DATASET_IDS ?= $(DATASET_IDS)
+CATALOG_MAX_DATASETS ?=
 CATALOG_WORKERS ?= 4
 CATALOG_SHARD_GB ?= 25
 
 # Step 2: corpus-scale production preprocessing
-PRODUCTION_MAX_DATASETS ?= 1
+PRODUCTION_MAX_DATASETS ?=
 DATASETS_PER_JOB ?= 1
 NPROCS ?= 16
 OMP_NTHREADS ?= 8
@@ -42,7 +43,7 @@ PARTICIPANT_LABEL ?=
 
 # Step 4: derivative preprocessing
 PREPROCESS_MODE ?= smoke
-MAX_FILES_PER_DATASET ?= 1
+MAX_FILES_PER_DATASET ?=
 PREPROCESS_SHARD_GB ?= 5
 
 # Step 5: model training
@@ -53,6 +54,7 @@ DATA_ROOT ?= /mnt/stroke-ai/tensors
 OUTPUT_ROOT ?= /mnt/stroke-ai/runs
 EPOCHS ?= 1
 NPROC_PER_NODE ?= 1
+MODEL_CONFIG ?= base
 
 .PHONY: help run 1 2 3 4 5
 
@@ -124,6 +126,7 @@ run:
 			"output_root=$(OUTPUT_ROOT)" \
 			"epochs=$(EPOCHS)" \
 			"nproc_per_node=$(NPROC_PER_NODE)" \
+			"model_config=$(MODEL_CONFIG)" \
 			$(EXTRA_INPUTS) $(RUN_FLAGS) ;; \
 	esac
 

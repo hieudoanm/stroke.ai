@@ -78,6 +78,7 @@ export const metadata: Metadata = {
 };
 
 const NAV_LINKS = [
+  { label: 'Status', href: '#status' },
   { label: 'Pipeline', href: '#pipeline' },
   { label: 'Workflows', href: '#workflows' },
 ];

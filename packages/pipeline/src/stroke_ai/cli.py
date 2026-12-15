@@ -17,6 +17,7 @@ from .openneuro.catalog import (
     write_catalog,
 )
 from .openneuro.client import OpenNeuroClient
+from .openneuro.registry import write_dataset_registry
 from .pipeline.download import download_complete_dataset, download_entries
 from .pipeline.fmriprep import DEFAULT_IMAGE, fmriprep_docker_command, shell_command
 from .pipeline.production import process_datasets
@@ -49,6 +50,32 @@ def command_catalog(args: argparse.Namespace) -> int:
     output = write_catalog(records, args.output)
     print(json.dumps(summarize_records(records), indent=2, sort_keys=True))
     print(f"catalogue: {output}", file=sys.stderr)
+    return 0
+
+
+def command_update_registry(args: argparse.Namespace) -> int:
+    records = catalog_datasets(
+        _client(args),
+        modality=args.modality,
+        page_size=args.page_size,
+        max_datasets=args.max_datasets,
+        dataset_ids=_csv(args.dataset_ids),
+        include_files=True,
+        include_urls=False,
+        workers=args.workers,
+    )
+    output, registry_count = write_dataset_registry(
+        records,
+        args.output,
+        endpoint=args.endpoint,
+        modality=args.modality,
+        page_size=args.page_size,
+        workers=args.workers,
+    )
+    summary = summarize_records(records)
+    summary["registry_dataset_count"] = registry_count
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    print(f"dataset registry: {output}", file=sys.stderr)
     return 0
 
 
@@ -254,6 +281,18 @@ def build_parser() -> argparse.ArgumentParser:
     catalog.add_argument("--workers", type=int, default=4)
     catalog.add_argument("--include-files", action=argparse.BooleanOptionalAction, default=True)
     catalog.set_defaults(func=command_catalog)
+
+    registry = subparsers.add_parser(
+        "update-registry",
+        help="scan OpenNeuro metadata and rewrite the fixed fMRI dataset registry",
+    )
+    registry.add_argument("--output", type=Path, required=True)
+    registry.add_argument("--modality", default="MRI")
+    registry.add_argument("--page-size", type=int, default=100)
+    registry.add_argument("--max-datasets", type=int)
+    registry.add_argument("--dataset-ids", help="comma-separated IDs for a targeted refresh")
+    registry.add_argument("--workers", type=int, default=8)
+    registry.set_defaults(func=command_update_registry)
 
     inspect = subparsers.add_parser("inspect-dataset", help="print one dataset file inventory")
     inspect.add_argument("dataset_id")

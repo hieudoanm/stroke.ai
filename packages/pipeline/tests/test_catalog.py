@@ -47,6 +47,17 @@ def test_catalog_dataset_with_fake_client() -> None:
     assert summary["subject_count_in_fmri_datasets"] == 1
 
 
+def test_catalog_dataset_ids_respect_max_datasets() -> None:
+    records = catalog_datasets(
+        FakeClient(),
+        dataset_ids=["ds000001", "ds000002"],
+        max_datasets=1,
+        include_files=True,
+        workers=1,
+    )
+    assert [record["dataset_id"] for record in records] == ["ds000001"]
+
+
 def test_datasets_needing_fmriprep() -> None:
     from stroke_ai.openneuro.catalog import datasets_needing_fmriprep
 

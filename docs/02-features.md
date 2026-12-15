@@ -4,8 +4,12 @@ User-visible behaviour of `stroke.ai`.
 
 ## Cataloguing
 
-- Weekly scheduled + manual `OpenNeuro fMRI catalog` workflow scans every
-  public MRI dataset on OpenNeuro, records per-dataset snapshot metadata
+- The checked-in registry contains 960 OpenNeuro datasets with qualifying
+  BOLD/CIFTI inputs (about 44,002 participants), selected from 1,214 public MRI
+  dataset nodes. `scripts/update-openneuro-registry.sh` refreshes it with a
+  metadata-only scan.
+- Weekly scheduled + manual `OpenNeuro fMRI catalog` workflow inventories the
+  fixed OpenNeuro dataset registry, records per-dataset snapshot metadata
   (subjects, sessions, tasks, files, bytes) and a recursive functional
   file inventory, then emits a shard plan preferring fsLR CIFTI inputs.
 - `--max-datasets` / `--dataset-ids` cap smoke and targeted runs; file-tree

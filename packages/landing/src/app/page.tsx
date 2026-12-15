@@ -15,6 +15,7 @@ import {
 import CTA from '@/components/molecules/CTA';
 import Features from '@/components/molecules/Features';
 import Hero from '@/components/molecules/Hero';
+import OperationsSection from '@/components/molecules/OperationsSection';
 import SectionHead from '@/components/molecules/SectionHead';
 import Terminal from '@/components/molecules/Terminal';
 
@@ -32,7 +33,7 @@ const PIPELINE_STAGES = [
   {
     step: '01',
     title: 'Catalogue',
-    body: 'Query every public OpenNeuro MRI dataset and classify raw BOLD, derivative BOLD, and fsLR CIFTI files.',
+    body: 'Inventory the fixed OpenNeuro dataset registry and classify raw BOLD, derivative BOLD, and fsLR CIFTI files.',
     icon: PiGraph,
   },
   {
@@ -179,10 +180,10 @@ const WorkflowsSection: FC = () => (
       </div>
       <Terminal
         lines={[
-          '$ scripts/openneuro-catalog.sh max_datasets=20 --watch',
-          '$ scripts/preprocess-fmri.sh mode=smoke dataset_ids=ds000001 --watch',
-          '$ scripts/openneuro-production.sh dataset_ids=ds000001 max_datasets=1 --dry-run',
-          '$ scripts/train-foundation.sh mode=smoke epochs=1 --watch',
+          '$ make run 1 DRY_RUN=1',
+          '$ make run 4 PREPROCESS_MODE=smoke DATASET_IDS=ds000001 WATCH=1',
+          '$ make run 2 DATASET_IDS=ds000001 PRODUCTION_MAX_DATASETS=1 DRY_RUN=1',
+          '$ make run 5 TRAIN_MODE=smoke EPOCHS=1 WATCH=1',
         ]}
       />
     </div>
@@ -193,16 +194,17 @@ const Home: FC = () => (
   <main>
     <Hero
       title="OpenNeuro fMRI, prepared for stroke foundation-model training."
-      description="stroke.ai inventories public fMRI datasets, orchestrates reproducible fsLR CIFTI preprocessing, and leaves heavy compute to GitHub Actions runners instead of a local workstation."
+      description="stroke.ai inventories 960 fixed OpenNeuro fMRI datasets, orchestrates reproducible fsLR CIFTI preprocessing, and leaves heavy compute to GitHub Actions runners instead of a local workstation."
       primary={{ label: 'Open GitHub Actions', href: ACTIONS, external: true }}
       secondary={{ label: 'Inspect the pipeline', href: '#pipeline' }}
       stats={[
+        { value: '960', label: 'fMRI datasets' },
+        { value: '44k', label: 'participants' },
         { value: '91k', label: 'fsLR grayordinates' },
-        { value: '1 Hz', label: 'target sampling' },
-        { value: '16 s', label: 'training windows' },
       ]}>
       <HeroPipeline />
     </Hero>
+    <OperationsSection />
     <PipelineSection />
     <Features
       title="Built for corpus-scale discipline"

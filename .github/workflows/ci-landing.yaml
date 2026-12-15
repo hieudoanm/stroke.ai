@@ -39,9 +39,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Lint
-        run: pnpm --filter '@stroke-ai/landing' run lint
+        run: pnpm --filter '@stroke.ai/landing' run lint
       - name: Typecheck
-        run: pnpm --filter '@stroke-ai/landing' run typecheck
+        run: pnpm --filter '@stroke.ai/landing' run typecheck
+      - name: Test
+        run: pnpm --filter '@stroke.ai/landing' run test
       - name: Build static export
         working-directory: packages/landing
         run: pnpm run build
