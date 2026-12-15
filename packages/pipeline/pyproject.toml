@@ -5,7 +5,7 @@ description = "Scientific SDK + CLI for neuroscience pipelines on Universal Brai
 requires-python = "==3.15.2"
 dependencies = [
     "universal-brain-engine",
-    "pyyaml==6.0.4",
+    "pyyaml==6.0.5",
 ]
 
 [project.scripts]
