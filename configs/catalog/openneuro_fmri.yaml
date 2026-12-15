@@ -1,0 +1,10 @@
+endpoint: https://openneuro.org/crn/graphql
+modality: MRI
+page_size: 25
+workers: 4
+include_files: true
+# Empty means all public MRI datasets. Use IDs such as ds000001 for smoke runs.
+dataset_allowlist: []
+# Prefer fsLR CIFTI. Raw BOLD remains in the catalogue for audit and future fMRIPrep runs.
+preferred_input: cifti
+include_raw_fallback: true

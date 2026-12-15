@@ -1,0 +1,72 @@
+name: OpenNeuro fMRI catalog
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: "17 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      max_datasets:
+        description: "Optional cap for smoke runs; empty scans every public MRI dataset"
+        required: false
+        default: "20"
+      dataset_ids:
+        description: "Optional comma-separated OpenNeuro dataset IDs"
+        required: false
+        default: ""
+      workers:
+        description: "Concurrent snapshot-tree requests"
+        required: false
+        default: "4"
+      shard_gb:
+        description: "Maximum input bytes per processing shard"
+        required: false
+        default: "25"
+
+concurrency:
+  group: openneuro-catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          uv venv
+          uv pip install -e .
+      - name: Scan OpenNeuro metadata
+        env:
+          MAX_DATASETS: ${{ inputs.max_datasets || '' }}
+          DATASET_IDS: ${{ inputs.dataset_ids || '' }}
+          WORKERS: ${{ inputs.workers || '4' }}
+        run: |
+          mkdir -p artifacts
+          args=(--include-files --workers "$WORKERS" --output artifacts/openneuro_fmri_catalog.jsonl)
+          if [ -n "$MAX_DATASETS" ]; then args+=(--max-datasets "$MAX_DATASETS"); fi
+          if [ -n "$DATASET_IDS" ]; then args+=(--dataset-ids "$DATASET_IDS"); fi
+          .venv/bin/stroke-ai catalog "${args[@]}"
+      - name: Build shard plan
+        env:
+          SHARD_GB: ${{ inputs.shard_gb || '25' }}
+        run: |
+          .venv/bin/stroke-ai plan artifacts/openneuro_fmri_catalog.jsonl \
+            --output artifacts/openneuro_fmri_shards.json \
+            --shard-gb "$SHARD_GB" \
+            --prefer cifti \
+            --include-raw-fallback
+      - name: Compress artifacts
+        run: tar -C artifacts -czf openneuro-fmri-catalog.tar.gz openneuro_fmri_catalog.jsonl openneuro_fmri_catalog.jsonl.summary.json openneuro_fmri_shards.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openneuro-fmri-catalog
+          path: openneuro-fmri-catalog.tar.gz
+          compression-level: 0
+          retention-days: 30

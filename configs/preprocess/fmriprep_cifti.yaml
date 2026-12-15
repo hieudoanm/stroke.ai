@@ -1,0 +1,16 @@
+# Research-grade conversion of raw BOLD should happen before tensorization. This configuration
+# documents the intended target representation; the actual fMRIPrep invocation is runner-specific.
+target:
+  space: fsLR
+  density: 91k
+  kind: dense timeseries CIFTI
+  sampling_hz: 1.0
+window:
+  seconds: 16
+  stride_seconds: 16
+normalization:
+  temporal: zscore
+  clip_z: 5.0
+quality_control:
+  require_min_volumes: 24
+  reject_zero_variance: true

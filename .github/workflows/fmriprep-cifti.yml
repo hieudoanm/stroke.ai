@@ -1,0 +1,139 @@
+name: fMRIPrep fsLR CIFTI
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_ids:
+        description: "Comma-separated OpenNeuro dataset IDs to preprocess"
+        required: true
+        default: "ds000001"
+      image:
+        description: "fMRIPrep Docker image"
+        required: false
+        default: "nipreps/fmriprep:25.2.8"
+      storage_root:
+        description: "Self-hosted runner storage root"
+        required: false
+        default: "/mnt/stroke-ai"
+      participant_label:
+        description: "Optional single participant label for targeted reruns"
+        required: false
+        default: ""
+      nprocs:
+        description: "fMRIPrep worker processes"
+        required: false
+        default: "16"
+      omp_nthreads:
+        description: "OpenMP threads per worker"
+        required: false
+        default: "8"
+      download_workers:
+        description: "Concurrent file downloads"
+        required: false
+        default: "4"
+
+jobs:
+  datasets:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.parse.outputs.ids }}
+    steps:
+      - name: Parse dataset matrix
+        id: parse
+        env:
+          DATASET_IDS: ${{ inputs.dataset_ids }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          ids=[part.strip() for part in os.environ['DATASET_IDS'].split(',') if part.strip()]
+          if not ids:
+              raise SystemExit('at least one dataset ID is required')
+          print('ids=' + json.dumps(ids))
+          PY
+
+  fmriprep:
+    needs: datasets
+    runs-on: [self-hosted, linux, x64, large-storage]
+    timeout-minutes: 2880
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset_id: ${{ fromJSON(needs.datasets.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install metadata/tensor tools
+        run: |
+          uv venv
+          uv pip install -e '.[data]'
+      - name: Prepare FreeSurfer license
+        env:
+          FREESURFER_LICENSE_B64: ${{ secrets.FREESURFER_LICENSE_B64 }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+        run: |
+          if [ -z "$FREESURFER_LICENSE_B64" ]; then
+            echo "FREESURFER_LICENSE_B64 secret is required" >&2
+            exit 2
+          fi
+          mkdir -p "${STORAGE_ROOT}/licenses"
+          printf '%s' "$FREESURFER_LICENSE_B64" | base64 --decode > "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+          chmod 600 "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+      - name: Download complete BIDS snapshot
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          WORKERS: ${{ inputs.download_workers }}
+        run: |
+          mkdir -p "${STORAGE_ROOT}/bids"
+          .venv/bin/stroke-ai download-dataset "${{ matrix.dataset_id }}" \
+            --destination "${STORAGE_ROOT}/bids/${{ matrix.dataset_id }}" \
+            --workers "$WORKERS"
+      - name: Run fMRIPrep
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          IMAGE: ${{ inputs.image }}
+          NPROCS: ${{ inputs.nprocs }}
+          OMP_NTHREADS: ${{ inputs.omp_nthreads }}
+          PARTICIPANT_LABEL: ${{ inputs.participant_label }}
+        run: |
+          mkdir -p \
+            "${STORAGE_ROOT}/fmriprep-output/${{ matrix.dataset_id }}" \
+            "${STORAGE_ROOT}/fmriprep-work/${{ matrix.dataset_id }}"
+          args=(
+            --bids-dir "${STORAGE_ROOT}/bids/${{ matrix.dataset_id }}"
+            --output-dir "${STORAGE_ROOT}/fmriprep-output/${{ matrix.dataset_id }}"
+            --work-dir "${STORAGE_ROOT}/fmriprep-work/${{ matrix.dataset_id }}"
+            --license-file "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+            --image "$IMAGE"
+            --nprocs "$NPROCS"
+            --omp-nthreads "$OMP_NTHREADS"
+          )
+          if [ -n "$PARTICIPANT_LABEL" ]; then
+            args+=(--participant-label "$PARTICIPANT_LABEL")
+          fi
+          command="$(.venv/bin/stroke-ai fmriprep-command "${args[@]}")"
+          eval "$command"
+      - name: Tensorize fsLR dense timeseries
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+        run: |
+          .venv/bin/stroke-ai tensorize-directory \
+            "${STORAGE_ROOT}/fmriprep-output/${{ matrix.dataset_id }}" \
+            --output-dir "${STORAGE_ROOT}/tensors/fmriprep/${{ matrix.dataset_id }}" \
+            --window-timepoints 16 \
+            --target-frame-seconds 1.0
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+        run: |
+          aws s3 sync "${STORAGE_ROOT}/tensors/fmriprep/${{ matrix.dataset_id }}" \
+            "${DATA_BUCKET_URI}/tensors/fmriprep/${{ matrix.dataset_id }}" --only-show-errors

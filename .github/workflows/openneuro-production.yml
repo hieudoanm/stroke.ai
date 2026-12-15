@@ -1,0 +1,179 @@
+name: OpenNeuro production preprocessing
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      catalog_run_id:
+        description: "Workflow run ID containing openneuro-fmri-catalog; required for corpus-scale runs"
+        required: false
+        default: ""
+      dataset_ids:
+        description: "Optional comma-separated override; empty selects all catalogued datasets needing fMRIPrep"
+        required: false
+        default: ""
+      max_datasets:
+        description: "Optional pilot cap; empty means no cap"
+        required: false
+        default: "2"
+      datasets_per_job:
+        description: "Datasets processed sequentially by each self-hosted matrix job"
+        required: false
+        default: "1"
+      image:
+        description: "fMRIPrep Docker image"
+        required: false
+        default: "nipreps/fmriprep:25.2.8"
+      storage_root:
+        description: "Self-hosted runner storage root"
+        required: false
+        default: "/mnt/stroke-ai"
+      nprocs:
+        description: "fMRIPrep worker processes"
+        required: false
+        default: "16"
+      omp_nthreads:
+        description: "OpenMP threads per worker"
+        required: false
+        default: "8"
+      download_workers:
+        description: "Concurrent file downloads"
+        required: false
+        default: "4"
+      cleanup_work:
+        description: "Delete each fMRIPrep work directory after successful completion"
+        type: boolean
+        default: true
+      skip_existing:
+        description: "Skip datasets that already have tensor outputs"
+        type: boolean
+        default: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.chunks.outputs.chunks }}
+      dataset_count: ${{ steps.chunks.outputs.dataset_count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.dataset_ids == '' && inputs.catalog_run_id != '' }}
+        with:
+          name: openneuro-fmri-catalog
+          run-id: ${{ inputs.catalog_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install metadata tools
+        run: |
+          uv venv
+          uv pip install -e .
+      - name: Select datasets
+        env:
+          DATASET_IDS: ${{ inputs.dataset_ids }}
+          MAX_DATASETS: ${{ inputs.max_datasets }}
+        run: |
+          mkdir -p artifacts
+          if [ -n "$DATASET_IDS" ]; then
+            python3 -c 'import json, os; ids=[x.strip() for x in os.environ["DATASET_IDS"].split(",") if x.strip()]; ids=ids[:int(os.environ["MAX_DATASETS"])] if os.environ.get("MAX_DATASETS") else ids; open("artifacts/fmriprep_datasets.json", "w").write(json.dumps({"dataset_count": len(ids), "dataset_ids": ids}))'
+          else
+            if [ ! -f openneuro-fmri-catalog.tar.gz ]; then
+              echo "Provide dataset_ids or a catalog_run_id containing openneuro-fmri-catalog" >&2
+              exit 2
+            fi
+            tar -xzf openneuro-fmri-catalog.tar.gz -C artifacts
+            args=(artifacts/openneuro_fmri_catalog.jsonl --output artifacts/fmriprep_datasets.json)
+            if [ -n "$MAX_DATASETS" ]; then args+=(--max-datasets "$MAX_DATASETS"); fi
+            .venv/bin/stroke-ai select-fmriprep-datasets "${args[@]}"
+          fi
+      - name: Build matrix chunks
+        id: chunks
+        env:
+          DATASETS_PER_JOB: ${{ inputs.datasets_per_job }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          with open('artifacts/fmriprep_datasets.json') as f:
+              ids=json.load(f)['dataset_ids']
+          requested=max(1,int(os.environ['DATASETS_PER_JOB']))
+          # GitHub matrices are limited to 256 jobs; enlarge chunks rather than dropping datasets.
+          size=max(requested, -(-len(ids) // 256)) if ids else requested
+          chunks=[','.join(ids[index:index+size]) for index in range(0,len(ids),size)]
+          print('chunks=' + json.dumps(chunks))
+          print('dataset_count=' + str(len(ids)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-preprocess-plan
+          path: artifacts/fmriprep_datasets.json
+          retention-days: 7
+
+  preprocess:
+    if: ${{ needs.plan.outputs.dataset_count != '0' }}
+    needs: plan
+    runs-on: [self-hosted, linux, x64, large-storage]
+    timeout-minutes: 4320
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        dataset_chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install production tools
+        run: |
+          uv venv
+          uv pip install -e '.[data]'
+      - name: Prepare FreeSurfer license
+        env:
+          FREESURFER_LICENSE_B64: ${{ secrets.FREESURFER_LICENSE_B64 }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+        run: |
+          if [ -z "$FREESURFER_LICENSE_B64" ]; then
+            echo "FREESURFER_LICENSE_B64 secret is required" >&2
+            exit 2
+          fi
+          mkdir -p "${STORAGE_ROOT}/licenses"
+          printf '%s' "$FREESURFER_LICENSE_B64" | base64 --decode > "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+          chmod 600 "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+      - name: Download, fMRIPrep, and tensorize chunk
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          IMAGE: ${{ inputs.image }}
+          NPROCS: ${{ inputs.nprocs }}
+          OMP_NTHREADS: ${{ inputs.omp_nthreads }}
+          DOWNLOAD_WORKERS: ${{ inputs.download_workers }}
+          CLEANUP_WORK: ${{ inputs.cleanup_work }}
+          SKIP_EXISTING: ${{ inputs.skip_existing }}
+          DATASET_CHUNK: ${{ matrix.dataset_chunk }}
+        run: |
+          args=(
+            --dataset-ids "$DATASET_CHUNK"
+            --storage-root "$STORAGE_ROOT"
+            --license-file "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+            --image "$IMAGE"
+            --download-workers "$DOWNLOAD_WORKERS"
+            --nprocs "$NPROCS"
+            --omp-nthreads "$OMP_NTHREADS"
+          )
+          if [ "$CLEANUP_WORK" = "true" ]; then args+=(--cleanup-work); fi
+          if [ "$SKIP_EXISTING" != "true" ]; then args+=(--no-skip-existing); fi
+          .venv/bin/stroke-ai production-preprocess "${args[@]}"
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+        run: |
+          aws s3 sync "${STORAGE_ROOT}/tensors/fmriprep" \
+            "${DATA_BUCKET_URI}/tensors/fmriprep" --only-show-errors
