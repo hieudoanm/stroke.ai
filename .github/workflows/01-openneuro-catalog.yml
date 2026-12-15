@@ -26,7 +26,7 @@ on:
         default: '25'
 
 concurrency:
-  group: openneuro-catalog-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

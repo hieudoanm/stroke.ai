@@ -32,6 +32,10 @@ on:
         required: false
         default: '/mnt/stroke-ai'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   plan:
     runs-on: ubuntu-latest

@@ -35,6 +35,10 @@ on:
         required: false
         default: '4'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   datasets:
     runs-on: ubuntu-latest

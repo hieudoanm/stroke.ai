@@ -41,6 +41,10 @@ on:
         options: [xtiny, tiny, small, base, large]
         default: base
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   smoke-train:
     if: ${{ inputs.mode == 'smoke' }}
