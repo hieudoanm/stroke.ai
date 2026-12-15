@@ -25,13 +25,13 @@ data = [
 ]
 dev = [
   "pytest==9.2.0",
-  "ruff==0.15.8",
+  "ruff==0.17.7",
 ]
 all = [
   "nibabel==5.5.0",
   "numpy==2.5.5",
   "pytest==9.2.0",
-  "ruff==0.15.8",
+  "ruff==0.17.7",
 ]
 
 [project.urls]
