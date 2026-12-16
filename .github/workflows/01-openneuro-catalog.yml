@@ -64,7 +64,7 @@ jobs:
             --include-raw-fallback
       - name: Compress artifacts
         run: tar -C artifacts -czf openneuro-fmri-catalog.tar.gz openneuro_fmri_catalog.jsonl openneuro_fmri_catalog.jsonl.summary.json openneuro_fmri_shards.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: openneuro-fmri-catalog
           path: openneuro-fmri-catalog.tar.gz
