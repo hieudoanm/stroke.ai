@@ -1,0 +1,27 @@
+{
+  "name": "@stroke.fm/workspace",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @stroke.fm/landing dev",
+    "lint": "pnpm --filter @stroke.fm/landing lint",
+    "build": "pnpm --filter @stroke.fm/landing build",
+    "format": "pnpm --filter @stroke.fm/landing format",
+    "typecheck": "pnpm --filter @stroke.fm/landing typecheck",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write",
+    "*.py": [
+      "uv run --project packages/model --no-sync ruff check --fix",
+      "uv run --project packages/model --no-sync ruff format"
+    ]
+  }
+}

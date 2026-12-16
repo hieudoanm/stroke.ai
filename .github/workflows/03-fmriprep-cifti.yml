@@ -1,0 +1,168 @@
+name: 03 / fMRIPrep fsLR CIFTI
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_ids:
+        description: 'Optional comma-separated override; empty uses the fixed dataset registry'
+        required: false
+        default: ''
+      image:
+        description: 'fMRIPrep Docker image'
+        required: false
+        default: 'nipreps/fmriprep:25.2.8'
+      storage_root:
+        description: 'Self-hosted runner storage root'
+        required: false
+        default: '/mnt/stroke-fm'
+      participant_label:
+        description: 'Optional single participant label for targeted reruns'
+        required: false
+        default: ''
+      nprocs:
+        description: 'fMRIPrep worker processes'
+        required: false
+        default: '16'
+      omp_nthreads:
+        description: 'OpenMP threads per worker'
+        required: false
+        default: '8'
+      download_workers:
+        description: 'Concurrent file downloads'
+        required: false
+        default: '4'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  datasets:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.parse.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.12'
+      - name: Parse dataset matrix
+        id: parse
+        env:
+          DATASET_IDS: ${{ inputs.dataset_ids }}
+        run: |
+          if [ -z "$DATASET_IDS" ]; then DATASET_IDS="$(scripts/openneuro-dataset-ids.sh)"; fi
+          export DATASET_IDS
+          uv run --no-project python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          ids=[part.strip() for part in os.environ['DATASET_IDS'].split(',') if part.strip()]
+          if not ids:
+              raise SystemExit('at least one dataset ID is required')
+          # GitHub matrices are limited to 256 jobs; enlarge chunks rather than dropping datasets.
+          size=max(1, -(-len(ids) // 256))
+          chunks=[','.join(ids[index:index+size]) for index in range(0,len(ids),size)]
+          print('chunks=' + json.dumps(chunks))
+          PY
+
+  fmriprep:
+    needs: datasets
+    runs-on: [self-hosted, linux, x64, large-storage]
+    timeout-minutes: 2880
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        dataset_chunk: ${{ fromJSON(needs.datasets.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.12'
+      - name: Install metadata/tensor tools
+        run: |
+          uv sync --locked --project packages/pipeline --extra data
+      - name: Prepare FreeSurfer license
+        env:
+          FREESURFER_LICENSE_B64: ${{ secrets.FREESURFER_LICENSE_B64 }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+        run: |
+          if [ -z "$FREESURFER_LICENSE_B64" ]; then
+            echo "FREESURFER_LICENSE_B64 secret is required" >&2
+            exit 2
+          fi
+          mkdir -p "${STORAGE_ROOT}/licenses"
+          printf '%s' "$FREESURFER_LICENSE_B64" | base64 --decode > "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+          chmod 600 "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+      - name: Download complete BIDS snapshots
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          WORKERS: ${{ inputs.download_workers }}
+          DATASET_CHUNK: ${{ matrix.dataset_chunk }}
+        run: |
+          mkdir -p "${STORAGE_ROOT}/bids"
+          IFS=',' read -ra dataset_ids <<< "$DATASET_CHUNK"
+          for dataset_id in "${dataset_ids[@]}"; do
+            uv run --no-sync --project packages/pipeline stroke-fm-pipeline download-dataset "$dataset_id" \
+              --destination "${STORAGE_ROOT}/bids/${dataset_id}" \
+              --workers "$WORKERS"
+          done
+      - name: Run fMRIPrep
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          IMAGE: ${{ inputs.image }}
+          NPROCS: ${{ inputs.nprocs }}
+          OMP_NTHREADS: ${{ inputs.omp_nthreads }}
+          PARTICIPANT_LABEL: ${{ inputs.participant_label }}
+          DATASET_CHUNK: ${{ matrix.dataset_chunk }}
+        run: |
+          IFS=',' read -ra dataset_ids <<< "$DATASET_CHUNK"
+          for dataset_id in "${dataset_ids[@]}"; do
+            mkdir -p \
+              "${STORAGE_ROOT}/fmriprep-output/${dataset_id}" \
+              "${STORAGE_ROOT}/fmriprep-work/${dataset_id}"
+            args=(
+              --bids-dir "${STORAGE_ROOT}/bids/${dataset_id}"
+              --output-dir "${STORAGE_ROOT}/fmriprep-output/${dataset_id}"
+              --work-dir "${STORAGE_ROOT}/fmriprep-work/${dataset_id}"
+              --license-file "${STORAGE_ROOT}/licenses/freesurfer-license.txt"
+              --image "$IMAGE"
+              --nprocs "$NPROCS"
+              --omp-nthreads "$OMP_NTHREADS"
+            )
+            if [ -n "$PARTICIPANT_LABEL" ]; then
+              args+=(--participant-label "$PARTICIPANT_LABEL")
+            fi
+            command="$(uv run --no-sync --project packages/pipeline stroke-fm-pipeline fmriprep-command "${args[@]}")"
+            eval "$command"
+          done
+      - name: Tensorize fsLR dense timeseries
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          DATASET_CHUNK: ${{ matrix.dataset_chunk }}
+        run: |
+          IFS=',' read -ra dataset_ids <<< "$DATASET_CHUNK"
+          for dataset_id in "${dataset_ids[@]}"; do
+            uv run --no-sync --project packages/pipeline stroke-fm-pipeline tensorize-directory \
+              "${STORAGE_ROOT}/fmriprep-output/${dataset_id}" \
+              --output-dir "${STORAGE_ROOT}/tensors/fmriprep/${dataset_id}" \
+              --window-timepoints 16 \
+              --target-frame-seconds 1.0
+          done
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          DATASET_CHUNK: ${{ matrix.dataset_chunk }}
+        run: |
+          IFS=',' read -ra dataset_ids <<< "$DATASET_CHUNK"
+          for dataset_id in "${dataset_ids[@]}"; do
+            aws s3 sync "${STORAGE_ROOT}/tensors/fmriprep/${dataset_id}" \
+              "${DATA_BUCKET_URI}/tensors/fmriprep/${dataset_id}" --only-show-errors
+          done

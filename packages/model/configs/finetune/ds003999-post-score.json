@@ -1,0 +1,25 @@
+{
+  "experiment": "ds003999-post-score",
+  "dataset_id": "ds003999",
+  "description": "Predict post-rehabilitation Vasserman score from pre-intervention resting-state fMRI, baseline score, demographics, tabular lesion fields, and lesion-mask summaries.",
+  "sessions": ["pre"],
+  "tasks": ["rest"],
+  "include_lesion_covariates": true,
+  "covariates": [
+    "sex",
+    "time_after_stroke",
+    "pre_score",
+    "hemisphere",
+    "type",
+    "size",
+    "Broca",
+    "Wernike",
+    "Basal",
+    "Thalamus"
+  ],
+  "target": {
+    "type": "regression",
+    "field": "post_score",
+    "units": "Vasserman scale points"
+  }
+}

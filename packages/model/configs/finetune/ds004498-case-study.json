@@ -1,0 +1,7 @@
+{
+  "experiment": "ds004498-longitudinal-case-study",
+  "dataset_id": "ds004498",
+  "description": "Single-participant longitudinal reconstruction and embedding case study. This is not participant-independent supervised validation.",
+  "supervised": false,
+  "tasks": ["rest", "motor"]
+}

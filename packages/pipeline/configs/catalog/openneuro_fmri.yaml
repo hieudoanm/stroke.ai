@@ -1,0 +1,970 @@
+endpoint: https://openneuro.org/crn/graphql
+modality: MRI
+page_size: 100
+workers: 12
+include_files: true
+# Fixed registry used by default workflow runs. Refresh metadata with scripts/update-openneuro-registry.sh.
+dataset_allowlist:
+  - ds000001 # ds001
+  - ds000002 # Classification learning
+  - ds000005 # ds000005
+  - ds000006 # ds000006
+  - ds000008 # ds000008
+  - ds000011 # Classification learning and tone-counting
+  - ds000017 # ds000017
+  - ds000031 # MyConnectome
+  - ds000051 # Cross-language repetition priming
+  - ds000052 # ds000052
+  - ds000053 # Training of loss aversion modulates neural sensitivity toward potential gains
+  - ds000102 # ds000102
+  - ds000105 # Visual object recognition
+  - ds000107 # Word and object processing
+  - ds000109 # Social cognitive tasks (animate movement task, moral judgment task, false belief task)
+  - ds000114 # A test-retest fMRI dataset for motor, language and spatial attention functions.
+  - ds000116 # Auditory and Visual Oddball EEG-fMRI
+  - ds000117 # Multisubject, multimodal face processing
+  - ds000119 # Maturational Changes in Anterior Cingulate and Frontoparietal Recruitment Support the Development of Error Processing and Inhibitory Control (Antistate)
+  - ds000120 # Developmental changes in brain function underlying the influence of reward processing on inhibitory control (Slot Reward)
+  - ds000121 # Immaturities in Reward Processing and Its Influence on Inhibitory Control in Adolescence (Ring Reward)
+  - ds000133 # Modafinil alters intrinsic functional connectivity of the right posterior insula: a pharmacological resting state fMRI study
+  - ds000138 # ds000138_R2.0.0
+  - ds000140 # Distinct brain systems mediate the effects of nociceptive input and self-regulation on pain
+  - ds000144 # ds000144_R1.0.0
+  - ds000149 # Scene Perception
+  - ds000157 # Block design food and nonfood picture viewing task
+  - ds000164 # Stroop Task
+  - ds000168 # Offline Processing in Associative Learning
+  - ds000170 # Learning and memory: motor skill consolidation and intermanual transfer
+  - ds000171 # Neural Processing of Emotional Musical and Nonmusical Stimuli in Depression
+  - ds000200 # Pre-adolescents Exposure to Manganese
+  - ds000203 # Visual imagery and false memory for pictures
+  - ds000205 # Affective Videos
+  - ds000208 # ds000208_R1.0.0
+  - ds000210 # ds000210_R1.0.1
+  - ds000212 # ds000212
+  - ds000213 # ds000213_R1.0.2
+  - ds000214 # EUPD Cyberball
+  - ds000216 # Multiband Multi-Echo Imaging of Simultaneous Oxygenation and Flow Timeseries for Resting State Connectivity
+  - ds000218 # ds000218
+  - ds000219 # Flavour Pleasantness (Regular Products)
+  - ds000220 # Cost Analysis TBI
+  - ds000221 # ds000221_R1.0.0
+  - ds000223 # Magnitude Effect
+  - ds000224 # The Midnight Scan Club (MSC) dataset
+  - ds000228 # MRI data of 3-12 year old children and adults during viewing of a short animated film
+  - ds000229 # Integration of sweet taste and metabolism determines carbohydrate reward - study 1
+  - ds000231 # ds000231
+  - ds000232 # Adjudicating between face-coding models with individual-face fMRI responses
+  - ds000237 # Phonological memory in sign language relies on the visuomotor neural system outside the left hemisphere language network
+  - ds000238 # ds000238_R1.0.1
+  - ds000243 # Washington University 120
+  - ds000244 # ds000244_R1.0.1
+  - ds000245 # ds000245_R1.0.0
+  - ds000249 # ds000249_R1.0.0
+  - ds000253 # ds000253_R1.0.0
+  - ds000254 # ds000254_R1.0.0
+  - ds000255 # ds000255_R1.0.0
+  - ds000256 # ds000256_R1.0.0
+  - ds000258 # ds000258_R1.0.0
+  - ds001021 # NKI-sample
+  - ds001105 # Social predictive coding
+  - ds001110 # Sherlock_Merlin
+  - ds001132 # sherlock
+  - ds001145 # Twilight Zone Movie Watching Dataset
+  - ds001178 # Example MR artifacts
+  - ds001218 # State representation pictures
+  - ds001226 # BTC_preop
+  - ds001228 # Decoding intentions of self and others
+  - ds001232 # Competition between items in working memory leads to forgetting
+  - ds001233 # singleFingerRSA
+  - ds001235 # Human-Object Interaction
+  - ds001241 # Unnamed Dataset
+  - ds001246 # Generic Object Decoding
+  - ds001247 # sports_betting_study
+  - ds001297 # Personally familiar faces
+  - ds001302 # Inverse Base Rate
+  - ds001306 # negative_template
+  - ds001338 # ParanoiaStory
+  - ds001339 # SocialBrain
+  - ds001345 # Audio-Visual Memory in the Context of Multisensory Integration
+  - ds001353 # KnowledgeFilteringTest
+  - ds001357 # NameFacePriming
+  - ds001371 # Early signs of disrupted rule learning in adolescents at clinical high risk for psychosis
+  - ds001379 # Loci case study
+  - ds001386 # Subject Data
+  - ds001399 # multibandACQtests
+  - ds001417 # CAT snacks functional plasticity
+  - ds001430 # Neural Overlap in Item Representations Across Episodes Impairs Context Memory
+  - ds001439 # A role for the medial temporal lobe subsystem in guiding prosociality: the effect of episodic processes on willingness to help others
+  - ds001454 # Human hippocampal replay during rest prioritizes weakly-learned information and predicts memory performance
+  - ds001486 # Brain Correlates of Math Development
+  - ds001491 # Valence processing differs across stimulus modalities (Multi-echo)
+  - ds001499 # 5000Scenes
+  - ds001506 # Deep Image Reconstruction
+  - ds001510 # Schematic narrative perception and recall (intact)
+  - ds001511 # Schematic narrative perception and recall (scrambled)
+  - ds001534 # Unnamed Dataset
+  - ds001541 # Mouse_opto_DRN
+  - ds001551 # Unnamed Dataset
+  - ds001553 # 100 runs at 3T
+  - ds001554 # Neural pattern change during encoding of a narrative predicts retrospective duration estimates
+  - ds001555 # Large Single-Subject Functional MRI Datasets at 7T
+  - ds001566 # test
+  - ds001576 # Refresh my memory: Episodic memory reinstatements intrude on working memory maintenance
+  - ds001595 # Test dataset for XCP software
+  - ds001597 # multiFingerRSA
+  - ds001600 # Example Fieldmaps
+  - ds001607 # Reinstated episodic context guides sampling-based decisions for reward
+  - ds001608 # Prestimulus Exp2
+  - ds001612 # Offline replay supports planning: fMRI evidence from reward revaluation
+  - ds001621 # Neural representations of events arise from temporal community structure
+  - ds001635 # Visual working memory: Study two Task fMRI and Behavioural response
+  - ds001715 # Dissociable neural mechanisms track evidence accumulation for selection of attention versus action
+  - ds001725 # Mouse_rest_psilocybin
+  - ds001740 # Convers
+  - ds001747 # Exploring the Resting State Neural Activity of Monolinguals and Late and Early Bilinguals
+  - ds001751 # Context-dependent cognitive control | Flanker task
+  - ds001762 # Dorsal anterior cingulate and ventromedial prefrontal cortex have inverse roles in both foraging and economic choice
+  - ds001775 # Neural Differentiation Tracks Improved Recall of Competing Memories Following Interleaved Study and Retrieval Practice
+  - ds001796 # Bilingualsim and the brain
+  - ds001818 # CAT Faces MRI experiment
+  - ds001838 # Handedness and Symbolic Number Representation
+  - ds001840 # Prestimulus Exp1
+  - ds001883 # Social Decision-Making Risky Choice Task Dataset
+  - ds001890 # Mouse_rest_3xTG
+  - ds001894 # Longitudinal Brain Correlates of Multisensory Lexical Processing in Children
+  - ds001907 # Udall Pilot (ANT)
+  - ds001921 # Anterior cingulate engagement in a foraging context reflects choice difficulty, not foraging value
+  - ds001923 # Anterior cingulate engagement in a foraging context reflects choice difficulty, not foraging value (2)
+  - ds001926 # Violation Differentiation
+  - ds001927 # The physiological effects of non-invasive brain stimulation fundamentally differ across the human cortex
+  - ds001978 # multicue_attention
+  - ds002000 # reinstatement_fidelity
+  - ds002006 # Memory and decision making dataset
+  - ds002011 # Locus coeruleus activity strengthens prioritized memories under arousal
+  - ds002013 # Visual Receptive Field Mapping Experiment
+  - ds002014 # Language Production fMRI
+  - ds002033 # Investigating the visual number form area: A replication study
+  - ds002041 # Mesolimbic dopamine D2 receptors and neural representations of subjective value
+  - ds002076 # Layer-dependent activity in human prefrontal cortex during working memory
+  - ds002080 # BTC_postop
+  - ds002105 # Multi-domain task battery (MDTB)
+  - ds002116 # Development of Symbolic Number Processing
+  - ds002134 # Mouse_opto_3xTG
+  - ds002144 # Stat Episodic
+  - ds002154 # Mouse_rest_psilocybin_pilot
+  - ds002155 # A mesial-to-lateral dissociation for orthographic processing in the visual cortex
+  - ds002158 # Simultaneous eeg-fmri for a speeded discrimination task with confidence
+  - ds002168 # Pattern Separation beyond the Hippocampus: A High-Resolution Whole-Brain Investigation of Mnemonic Discrimination in Healthy Adults
+  - ds002169 # CCD
+  - ds002185 # Human Olfaction Without Apparent Olfactory Bulbs
+  - ds002232 # Caltech rsfMRI Dataset
+  - ds002236 # Cross-Sectional Multidomain Lexical Processing
+  - ds002241 # Sketch Loop
+  - ds002242 # Correcting False Memories: The Effect of Mnemonic Generalization on Original Memory Traces
+  - ds002250 # The agency of accidents : neural correlates of moral judgments for first-person and third-person accidental harms
+  - ds002270 # Viewing_food_cues
+  - ds002278 # Dense Investigation of Variability of Affect (DIVA)
+  - ds002294 # trait-role
+  - ds002295 # ODC mapper 7T surface coil
+  - ds002306 # Over 100 Task fMRI Dataset
+  - ds002307 # individual_dMRI_fMRI
+  - ds002311 # Multiple-object tracking as atool for parametrically modulating memory reactivation
+  - ds002316 # rewardBeast
+  - ds002320 # Dynamic_Passive_Threat
+  - ds002336 # An open access, multi-modal human neuroimaging dataset for data integration: simultaneous EEG and MRI acquisition during a motor imagery neurofeedback task: XP1
+  - ds002338 # An open access, multi-modal human neuroimaging dataset for data integration: simultaneous EEG and MRI acquisition during a motor imagery neurofeedback task: XP2
+  - ds002345 # Narratives
+  - ds002366 # Emotion regulation in the Ageing Brain, University of Reading, BBSRC
+  - ds002372 # Yale_Single_Subject_Task_Rest30x
+  - ds002382 # The neural basis of spoken word perception in older adults
+  - ds002411 # Decoding functional category of source code from the brain (fMRI on Java program comprehension)
+  - ds002422 # fMRI: resting state and arithmetic task
+  - ds002424 # Reward and Working Memory in Attention Deficit Hyperactivity Disorder (ADHD)
+  - ds002425 # The neural representation of visually evoked emotion is high-dimensional, categorical, and distributed across transmodal brain regions
+  - ds002513 # Increased brain reactivity to gambling unavailability is a marker of problem gambling
+  - ds002522 # Contrast Response Functions
+  - ds002547 # SharedStates
+  - ds002549 # LCNeuro: PAG-B 1.0
+  - ds002551 # Mouse_awake_rest
+  - ds002574 # Cerebellum Retinotopic Mapping
+  - ds002603 # MB-EPI-comparison
+  - ds002606 # bids_dataset
+  - ds002608 # RPN-signature_Study1
+  - ds002609 # RPN-signature_Study2
+  - ds002614 # Meditacion Interocepcion
+  - ds002620 # Emotion regulation in the Ageing Brain, University of Reading, BBSRC
+  - ds002634 # Project_larynx
+  - ds002643 # Can we have a second helping? A replication study on the neurobiological mechanisms underlying self-control
+  - ds002672 # Robust functional mapping of layer-selective responses in human lateral geniculate nucleus with high-resolution 7T fMRI
+  - ds002674 # 28andMe
+  - ds002675 # The language network reemerges during recovery from severe traumatic brain injury
+  - ds002684 # Kung Fu Panda
+  - ds002685 # IBC
+  - ds002687 # Reward, Working Memory, and Feedback Processing
+  - ds002702 # High-field 7T Visual fMRI Datasets
+  - ds002711 # Smiley
+  - ds002715 # AVScenes_Blind
+  - ds002717 # Unexplained Repeated Pregnancy Loss is Associated with Altered Perceptual and Brain Responses to Male Body-Odor
+  - ds002731 # DRM False Memory
+  - ds002732 # Unnamed Dataset
+  - ds002733 # Bids Pilot Project
+  - ds002734 # Evidence Accumulation in Value-Based decisions
+  - ds002735 # Headmold
+  - ds002738 # rewardBeast
+  - ds002739 # Simultaneous EEG-fMRI - Confidence in perceptual decisions
+  - ds002748 # Resting state with closed eyes for patients with depression and healthy participants
+  - ds002750 # YanDataBIDS
+  - ds002766 # Cast-induced plasticity
+  - ds002773 # Retrieval practice facilitates memory updating by enhancing and differentiating medial prefrontal cortex representations
+  - ds002785 # AOMIC-PIOP1
+  - ds002790 # Put the name of your experiment here
+  - ds002799 # Human es-fMRI Resource: Concurrent deep-brain stimulation and whole-brain functional MRI
+  - ds002813 # Model-based fMRI reveals co-existing specific and generalized concept representations
+  - ds002814 # TODO: name of the dataset
+  - ds002835 # Prospection
+  - ds002843 # Cognitive Training
+  - ds002873 # Neural mechanisms of musical syntax and tonality, and the effect of musicianship
+  - ds002878 # Creative desicion making in soccer
+  - ds002879 # Brain Correlates of Multisensory Lexical Processing in Adults
+  - ds002886 # Brain Development of Deductive Reasoning
+  - ds002896 # Resting State fMRI study of non bothersome tinnitus
+  - ds002898 # Monash rsPET-MR
+  - ds002905 # simpcomp
+  - ds002938 # Task-Dependent Effort-Induced Connectivity
+  - ds002979 # narrative listening
+  - ds002994 # fribbles_fmri
+  - ds002995 # Taste Quality Representation in the Human Brain
+  - ds003007 # Two sessions of resting state with closed eyes for patients with depression in treatment course (NFB, CBT or No treatment groups)
+  - ds003011 # Social Processes Initiative in Neurobiology of the Schizophrenia(s) Traveling Human Phantoms
+  - ds003012 # action-in-auctions
+  - ds003017 # Budapest
+  - ds003020 # An MRI dataset during a passive natural language listening tast
+  - ds003027 # plp_nf1_dMRI_fMRI
+  - ds003037 # SUDMEX_TMS: The Mexican dataset of an rTMS clinical trial on cocaine use disorder patients.
+  - ds003043 # Dichoptic Magno/Parvo
+  - ds003059 # Neural correlates of the LSD experience revealed by multimodal neuroimaging
+  - ds003076 # Brain Correlates of Deductive Reasoning in Adults
+  - ds003083 # Brain Correlates of Math Processing in Adults
+  - ds003085 # Temporal Dynamics of Emotional Music
+  - ds003089 # Somatosensory_hierarchical_gradients
+  - ds003090 # fetal-fMRI
+  - ds003094 # Analogical reasoning sequential design fMRI
+  - ds003095 # Polarization Dataset
+  - ds003096 # Valuation of peers' safe choices is associated with substance-naivete in adolescents'
+  - ds003097 # AOMIC-ID1000
+  - ds003103 # Consensus-seeking and conflict-resolving: an fMRI study on college couples’ shopping interaction
+  - ds003114 # How ovarian hormones influence the behaviroal activation and inhibition system through the dopamine pathway
+  - ds003126 # Unnamed Dataset
+  - ds003136 # Postnatal Affective MRI Dataset
+  - ds003145 # BOLD Verb Generation
+  - ds003146 # Vocal task
+  - ds003170 # changepoint fmri
+  - ds003171 # Using anesthesia-induced loss of consciousness to identify biomarkers of conscious awareness in the healthy human brain
+  - ds003176 # TODO: name of the dataset
+  - ds003192 # EuskalIBUR
+  - ds003216 # Whole brain layer-fMRI connectome: An open dataset
+  - ds003233 # Think Like an Expert
+  - ds003242 # MRI data of 40 adult participants in response to a cue induced craving task following food fasting, social isolation and baseline (within-subject design)
+  - ds003340 # Tasting Pictures: Viewing Images of Foods Evokes Taste-Quality-Specific Activity in Gustatory Insular Cortex
+  - ds003342 # Hand-selective visual regions represent how to grasp 3D tools for use: brain decoding during real actions
+  - ds003345 # PenaltyKik.02
+  - ds003346 # SUDMEX_TMS: The Mexican dataset of an rTMS clinical trial on cocaine use disorder patients.
+  - ds003357 # The influence of heart rate variability biofeedback on cardiac regulation and functional brain connectivity
+  - ds003381 # Estimation of in-scanner head pose changes during structural MRI using a convolutional neural network trained on eye tracker video
+  - ds003382 # Monash vis-fPET-fMRI
+  - ds003397 # Monash-vis2PET-MR
+  - ds003404 # Brain Network Mechanisms of Visual Shape Completion
+  - ds003424 # Identification of an Amygdala-Thalamic Circuit That Acts as a Central Gain Mechanism in Taste Perception
+  - ds003425 # Fear in the mind's eye: Mental imagery can generate and regulate acquired differential fear conditioned reactivity
+  - ds003427 # Effects of Phase Regression on High-Resolution Functional MRI of the Primary Visual Cortex
+  - ds003430 # Visual image reconstruction from human brain activity during selective attention unveils subjective visual images
+  - ds003433 # newbi4fmri Localizer
+  - ds003434 # newbi4fmri Main Experiment
+  - ds003436 # Agreeableness personality trait and social information encoding
+  - ds003437 # Protecting the Aging Brain - Diet-Study
+  - ds003438 # newbi4fmri2020 Variant1 Suboptimal Block Designs
+  - ds003439 # newbi4fmri2020 Variant2 Suboptimal Slow Event Related
+  - ds003440 # newbi4fmri2020 Variant3 Caffeine
+  - ds003441 # newbi4fmri2020 Variant4 Motion
+  - ds003442 # newbi4fmri2020 Variant5 Suboptimal Event Related
+  - ds003443 # newbi4fmri2020 Variant6 Adaptation
+  - ds003444 # newbi4fmri2020 Variant7 Prosopagnosia
+  - ds003445 # newbi4fmri2020 Variant8 Resting State
+  - ds003446 # newbi4fmri2020 Variant9 7T
+  - ds003452 # DMCC13benchmark
+  - ds003453 # Protecting the Aging Brain, Bolus-Study
+  - ds003454 # Reward Learning + RAPM Task
+  - ds003459 # Component processes of word reading in adults and children
+  - ds003464 # Mouse_opto_INS
+  - ds003465 # DMCC55B
+  - ds003468 # IQSEC2_fcMRI
+  - ds003469 # Speech disfluencies: Neurophysiological aspect in normal population
+  - ds003470 # MRI Lab Graz: Target processing in overt serial visual search involves the dorsal attention network: A fixation-based event-related fMRI study.
+  - ds003481 # Pragmatic Language
+  - ds003484 # Foraging in competitive and hazardous environments
+  - ds003487 # Wanting and Liking within the Human Ventral Striatum
+  - ds003495 # dStreamUpgrade
+  - ds003499 # Developmental change in prefrontal cortex recruitment supports the emergence of value-guided memory
+  - ds003500 # Response inhibition and selective attention in ADHD children as well as in typical children and adults
+  - ds003507 # fMRI: Audiovisual Valence Congruence
+  - ds003511 # Evidence supporting a time-limited hippocampal role in retrieving autobiographical memories
+  - ds003520 # PIRACY
+  - ds003521 # FridayNightLights_Study2
+  - ds003524 # FridayNightLights_Study1
+  - ds003540 # Which multiband factor should you choose for your resting-state fMRI study?
+  - ds003542 # Adult language learners
+  - ds003545 # Adolescent language learners
+  - ds003550 # Visser, Scholte, Beemsterboer, & Kindt (2013) Nature Neuroscience
+  - ds003553 # Visser, Scholte & Kindt (2011) Journal of Neuroscience
+  - ds003554 # Visser et al. 2015 Psychoneuroendocrinology
+  - ds003569 # Transposition confusability during visual word recognition
+  - ds003574 # Reward biases spontaneous neural reactivation during sleep
+  - ds003592 # Neurocognitive aging data release with behavioral, structural, and multi-echo functional MRI measures
+  - ds003604 # A longitudinal neuroimaging dataset on language processing in children ages 5, 7, and 9 years old
+  - ds003606 # Differences in Chemo-signaling Compound-Evoked Brain Activity in Male and Female Young Adults: A Pilot Study in the Role of Sexual Dimorphism in Olfactory Chemo-Signaling
+  - ds003612 # TODO: name of the dataset
+  - ds003643 # Le Petit Prince: A multilingual fMRI corpus using ecological stimuli
+  - ds003646 # An isotropic EPI database for rat brain resting-state fMRI
+  - ds003647 # Deciphering the scopolamine rat model by preclinical functional MRI
+  - ds003659 # ScanTrain
+  - ds003661 # Sharpening of Hierarchical Visual Feature Representations of Blurred Images
+  - ds003669 # Confidence in Detection and Discrimination
+  - ds003673 # Yale Resting State fMRI/Pupillometry: Arousal Study
+  - ds003688 # Open multimodal iEEG-fMRI dataset from naturalistic stimulation with a short audiovisual film
+  - ds003701 # Concrete Permuted Rule Operations
+  - ds003707 # Abrupt hippocampal remapping signals resolution of memory interference.
+  - ds003709 # NIMH-CompyPsych MMI
+  - ds003711 # The Contributionsof Eye Gaze Fixations and Target-Lure Similarity to Behavioral and fMRI Indices of Pattern Separation and Pattern Completion
+  - ds003714 # Test
+  - ds003717 # Visual and audiovisual speech perception associated with increased functional connectivity between sensory and motor regions
+  - ds003720 # Music Genre fMRI Dataset
+  - ds003721 # Visser, Henson, Holmes. A naturalistic paradigm to investigate post-encoding neural activation patterns in relation to subsequent voluntary and intrusive recall of distressing events
+  - ds003745 # Social Reward Processing and Decision Making in Younger and Older Adults
+  - ds003752 # LFContrast
+  - ds003758 # Dynamic representation of the subjective value of information
+  - ds003763 # Interoception during aging: The heartbeat detection task
+  - ds003764 # Neural dynamics underlying the acquisition of distinct auditory category structures
+  - ds003768 # Simultaneous EEG and fMRI signals during sleep from humans
+  - ds003770 # Depression Treatment by Medial Prefrontal Real-Time fMRI Neurofeedback
+  - ds003772 # Functionally dissociable influences on learning rate in a dynamic environment
+  - ds003777 # bids_dataset
+  - ds003778 # Adaptive memory distortions are predicted by feature representations in parietal cortex
+  - ds003782 # Neural Correlates of Effort-Based Valuation Under Risk
+  - ds003787 # NYU Retinotopy Dataset
+  - ds003789 # visual memory
+  - ds003791 # Sniffing the Human Body-Volatile Hexadecanal Blocks Aggression in Men but Triggers Aggression in Women
+  - ds003798 # Caltech Conte Core MRI
+  - ds003812 # spatial_frequency_preferences
+  - ds003814 # Parallel systems for social and spatial reasoning
+  - ds003823 # Heart rate variability biofeedback training and emotion regulation
+  - ds003830 # resting state fMRI of 17 idiopathic epileptic dogs and 20 healthy control dogs
+  - ds003831 # Cognitive Control Theoretic Mechanisms of Real-time fMRI-Guided Neuromodulation (CTM)
+  - ds003834 # Shared neural codes for visual and semantic information about familiar faces in a common representational space
+  - ds003835 # PE-Update
+  - ds003836 # Learning the statistics of pain
+  - ds003849 # Individual differences in frontoparietal plasticity in humans
+  - ds003850 # Next Gen VASO data at <0.1 micro liter voxels for ISMRM 2022
+  - ds003851 # Category-biased neural representations form spontaneously during learning that emphasizes memory for specific instances
+  - ds003858 # Monetary Incentive Delay task
+  - ds003871 # Unnamed Dataset
+  - ds003872 # The Reading Brain Project L2 Adults
+  - ds003892 # Loss and enhancement of layer-selective signals in geniculostriate and corticotectal pathways of adult human amblyopia
+  - ds003927 # Informative neural representations of unseen contents during higher-order processing in human brains and deep artificial networks
+  - ds003928 # Rat_rest_standardRAT
+  - ds003929 # Rat_rest_awake
+  - ds003950 # ScenePerceptionAndParallelism
+  - ds003965 # NI-edu-data-minimal
+  - ds003972 # Body Motor
+  - ds003974 # The Reading Brain Project L1 Adults
+  - ds003988 # The Reading Brain Project L2 Adults
+  - ds003989 # Structural, diffusion and rs-functional MRI data in Macaque Monkeys
+  - ds003990 # fastVsSlowERtactile7T
+  - ds003993 # Inter-individual deep image reconstruction
+  - ds003999 # Pre-Post rehabilitation fMRI data of post-stroke patients.
+  - ds004006 # Stat Learning
+  - ds004007 # Music Event Segmentation
+  - ds004009 # Abstract-Category-Signal
+  - ds004021 # Visuomotor Rotation Adaptation Experiment
+  - ds004024 # TMS-EEG-MRI-fMRI-DWI data on paired associative stimulation and connectivity (Shirley Ryan AbilityLab, Chicago, IL)
+  - ds004042 # FilmFestival
+  - ds004044 # WholebodySomatotopicMapping
+  - ds004056 # GDMotor
+  - ds004065 # Luminance
+  - ds004068 # AutomatedZShimSpinalCord
+  - ds004073 # Comparing language lateralisation using fMRI and fTCD
+  - ds004078 # A synchronous multimodal neuroimaging dataset to study brain language processing
+  - ds004081 # Confidence in Equal and Unequal Variance Settings
+  - ds004086 # Triple Dissociation Revisited
+  - ds004091 # GAZE PRF
+  - ds004092 # Unnamed Dataset
+  - ds004094 # Tesser
+  - ds004097 # An open-access accelerated adult equivalent of the ABCD Study neuroimaging dataset (a-ABCD)
+  - ds004101 # Resting-state fMRI data acquired before and after a course of infra-low frequency neurofeedback
+  - ds004102 # Stimulation of the dorsolateral prefrontsal cortex modulates brain cue reactivity to reward(un)availability
+  - ds004109 # Emotional learning retroactively promotes memory integration through rapid neural reactivation and reorganization
+  - ds004114 # MultiRat_rest
+  - ds004116 # StandardRat
+  - ds004125 # Douglas hypercapnia
+  - ds004128 # Neural representations of others' traits predict social decisions
+  - ds004134 # Experience Sampling in Resting State
+  - ds004141 # Targeting Dynamic Facial Processing Mechanisms in Superior Temporal Sulcus Using fMRI Neurofeedback
+  - ds004142 # Exploring the Neural Correlates of Feedback-Related Reward Saliency and Valence During Real-Time fMRI-Based Neurofeedback
+  - ds004144 # A behavioral, clinical and brain imaging dataset with focus on emotion regulation of females with fibromyalgia
+  - ds004146 # Queensland Twin Adolescent Brain (QTAB)
+  - ds004158 # rest_eye
+  - ds004161 # Turone Sheep Chronic Stress (TSCS)
+  - ds004169 # Queensland Twin IMaging (QTIM)
+  - ds004182 # Magic, Memory, and Curiosity (MMC) Dataset
+  - ds004187 # LGN Layers Data
+  - ds004192 # THINGS-fMRI
+  - ds004196 # FMRI-EEG Prestudy
+  - ds004213 # BrainBeats
+  - ds004217 # Interacting representations of mental states and traits
+  - ds004219 # Litebook_Alertness_Study
+  - ds004226 # Summed social cognition: additive neural representations of situations, mental states, and actions
+  - ds004228 # Early stressful experiences are associated with reduced neural responses to naturalistic emotional and social content in children
+  - ds004259 # Individual risk attitudes arise from noise in neurocognitive magnitude representations.
+  - ds004261 # Cross-stage neural pattern similarity in the hippocampus predicts misinformation-induced false memory
+  - ds004271 # gaze_exp
+  - ds004274 # A Chemical Signal in Human Emotional Tears Blocks Aggression in Men
+  - ds004280 # hyper
+  - ds004283 # neuroloki
+  - ds004285 # Listening task
+  - ds004286 # Multidimensional memory topography in the medial parietal cortex identified from neuroimaging of thousands of daily memory videos
+  - ds004299 # Characterizing habit learning in the human brain at the individual and group levels: a multi-modal MRI study
+  - ds004301 # An fMRI Dataset for Concept Representation with semantic feature annotations
+  - ds004302 # Brain correlates of speech perception in schizophrenia patients with and without auditory hallucinations
+  - ds004312 # Taste Imagining
+  - ds004323 # Atari-style video game learning fMRI
+  - ds004327 # Odor imagery but not perception drives risk for food cue reactivity and adiposity
+  - ds004331 # The spatiotemporal neural dynamics of object recognition for natural images and line drawings
+  - ds004341 # semantic_encoding
+  - ds004349 # Evaluating methods for measuring background connectivity in slow event-related fMRI designs
+  - ds004359 # SixthSense
+  - ds004386 # fc-reliability-spinalcord
+  - ds004393 # Fear in the mind's eye: the neural correlates of differential fear acquisision to imagined conditioned stimuli
+  - ds004400 # Number comparison task
+  - ds004402 # Functional MRI of the Behaving Mouse with High-resolution Behavioral Monitoring
+  - ds004406 # RID
+  - ds004407 # Mental Imagery-based Fear Extinction
+  - ds004440 # Stanford Child and Adult Checkerboard Retinotopy Dataset
+  - ds004443 # Identifying cortical areas that underlie the transformation from 2D retinal to 3D head-centric motion signals
+  - ds004450 # EFR01
+  - ds004455 # magic_carpet
+  - ds004456 # Bilingual speech production with functional localizers
+  - ds004458 # Highresolution developement
+  - ds004465 # functional MRI of sleeping pigeons
+  - ds004466 # Mapping the Connectome of Synaesthesia: An Open Access MRI Dataset
+  - ds004467 # MRI data from 20 adults in response to videos of dialogue and monologue from Sesame Street
+  - ds004469 # Temporal Lobe Epilepsy - UNAM
+  - ds004478 # Neural activity induced by sensory stimulation can drive large-scale cerebrospinal fluid flow during wakefulness in humans
+  - ds004482 # ABSeqfMRI
+  - ds004484 # Neural activity induced by sensory stimulation can drive large-scale cerebrospinal fluid flow during wakefulness in humans
+  - ds004488 # A large-scale fMRI dataset for human action recognition
+  - ds004489 # Raw data for Engaging in word recognition elicits highly specific modulations in visual cortex
+  - ds004493 # Neural activity induced by sensory stimulation can drive large-scale cerebrospinal fluid flow during wakefulness in humans
+  - ds004495 # Episodic and Semantic Memory fMRI Dataset
+  - ds004496 # NaturalObejctDataset
+  - ds004498 # Perinatal Stroke
+  - ds004499 # Multi-echo simultaneous multislice fMRI dataset: Effect of acquisition parameters on fMRI data
+  - ds004509 # Extensive topographic remapping and functional sharpening in the adult rat visual pathway upon first visual experience
+  - ds004510 # An fMRI dataset for testing semantic language decoders
+  - ds004513 # The energetic costs of the human connectome
+  - ds004516 # Individual differences in neural event segmentation of continuous experiences
+  - ds004529 # Modeling Face Recognition in the Predictive Coding Framework: A Combined Computational Modeling and Functional Imaging Study - Stage 2
+  - ds004533 # Ironia VEV
+  - ds004542 # Social interaction dyads
+  - ds004544 # An fMRI Investigation of the Neurocognitive Processing of Strategies and Measures
+  - ds004553 # Learning rules of engagement for social exchange within and between groups
+  - ds004556 # The role of superstition of cognitive control during neurofeedback training - part 1
+  - ds004557 # The role of superstition of cognitive control during neurofeedback training - part 2
+  - ds004562 # MVPA for motor adaptation
+  - ds004564 # Demo
+  - ds004569 # A high-density diffuse optical tomography dataset of naturalistic viewing
+  - ds004589 # fMRI Investigations of Individual Differences on Memory Activation for Faces and Words: The Effects of Handedness and Phenomenal Experience
+  - ds004590 # ds004590
+  - ds004592 # SONG dataset
+  - ds004594 # Brain surface fingerprints
+  - ds004597 # Gloups
+  - ds004604 # Cerebrovascular Reactivity Normative Dataset
+  - ds004616 # Spatial distribution of hand-grasp motor task activity in spinal cord functional magnetic resonance imaging
+  - ds004627 # National Institute of Mental Health Characterization and Treatment of Adolescent Depression (NIMH CAT-D)
+  - ds004630 # SpiDa-MRI neuroimaging dataset
+  - ds004631 # Top-down attention impacts neural dynamics during narratives with overlapping event scripts
+  - ds004636 # fmri_data
+  - ds004639 # nav_training
+  - ds004645 # Resting-state fMRI signals contain spectral signatures of local hemodynamic response timing
+  - ds004647 # The neurocognitive role of working memory load when Pavlovian motivational control affects instrumental learning
+  - ds004648 # Sympathovagal quotient and functional connectivity of control networks are related to gut Ruminococcaceae abundance in healthy men
+  - ds004656 # Neural reactivity to visual food stimuli is reduced in some areas of the brain during evening hours compared to morning hours: an fMRI study in women
+  - ds004662 # Denoising task-correlated head motion from motor-task fMRI data with multi-echo ICA
+  - ds004663 # CommCon
+  - ds004665 # Structural and functional correlates of behavioral pattern separation in the hippocampus and medial temporal lobe
+  - ds004669 # Natural Dialogue fMRI Dataset
+  - ds004670 # Visual Illusion Reconstruction
+  - ds004692 # Widespread frontoparietal fMRI activity is greatly affected by changes in criterion placement, not discriminability, during recognition memory and visual detection tests
+  - ds004693 # The link between visual representations and behavior in human scene perception
+  - ds004697 # Food and Brain Study
+  - ds004698 # CHN Retinotopic Mapping Dataset
+  - ds004710 # Next Generation MRI scanner designed for ultra-high resolution human brain imaging at 7-Tesla
+  - ds004711 # AgeRisk
+  - ds004712 # ON-Harmony: A resource for development and comparison of multi-modal brain 3T MRI harmonisation approaches
+  - ds004715 # Symmetry & Luminance BOLD fMRI
+  - ds004718 # Le Petit Prince Hong Kong: Naturalistic fMRI and EEG dataset from older Cantonese speakers
+  - ds004720 # Descriptive name for this dataset
+  - ds004725 # Single Dose Intranasal Oxytocin Administration: Data from Healthy Younger and Older Adults
+  - ds004737 # CS-DSI
+  - ds004743 # AudioTact_YA
+  - ds004746 # Paingen_placebo
+  - ds004765 # language fMRI
+  - ds004775 # Neurophysiology of Entertainment Dynamics and Connectivity of the Brain's Emotional Circuits
+  - ds004783 # Dance synchrony fMRI dataset
+  - ds004786 # MorphoSem
+  - ds004787 # NIMH METeR (Multi-Echo Test-Retest)
+  - ds004791 # Kwok et al., 2023, Human Brain Mapping
+  - ds004796 # A Polish Electroencephalography, Alzheimer’s Risk-genes, Lifestyle and Neuroimaging (PEARL-Neuro) Database
+  - ds004797 # Functional imaging
+  - ds004798 # Multimodal brain responses during movie watching: single-neuron, intracranial EEG, and fMRI in human patients
+  - ds004808 # Brainstem fMRI signaling of surprise across different types of deviant stimuli
+  - ds004814 # High-res gradient echo EPI and 3D GRASE data of auditory cortex
+  - ds004815 # Selective attention sharpens population receptive fields in human auditory cortex
+  - ds004829 # Concurrent response and action effect representations across the somatomotor cortices during novel task preparation.
+  - ds004835 # Processing of frequency and location in human subcortical auditory structures
+  - ds004848 # Game of Thrones - A naturalistic viewing dataset
+  - ds004856 # The Dallas Lifespan Brain Study
+  - ds004866 # Shanxi Enculturation
+  - ds004873 # Two distinct modes of hemodynamic responses in the human brain
+  - ds004884 # Aphasia Recovery Cohort (ARC) Dataset
+  - ds004892 # Emo-FilM
+  - ds004894 # Heart rate and insula activity increase in response to music in individuals with high interoceptive sensitivity
+  - ds004909 # PACT_fMRI
+  - ds004913 # Optogenetic functional magnetic resonance imaging reveals therapeutic feedforward circuits of the subthalamic nucleus deep brain stimulation in the hemi-parkinsonian rat
+  - ds004917 # Probability Decision-making Task with ambiguity
+  - ds004920 # Data in Brief - ISTART
+  - ds004926 # Reliability 3T fMRI experiment
+  - ds004928 # Predictive Processing in the Auditory Cortex measured at 7T
+  - ds004934 # fMRI dataset: Violations of psychological and physical expectations in human adult brains
+  - ds004943 # Characterisation of laminar and vascular spatiotemporal dynamics of CBV and BOLD signals using VASO and ME-GRE at 7T in humans
+  - ds004946 # Brain mechanisms disciminating enactive mental simulations of runnning and plogging
+  - ds004956 # Braille letters - fMRI
+  - ds004957 # A comparison of denoising approaches for spoken word production related artefacts in continuous multiband fMRI data
+  - ds004958 # The FreeSurfer Maintenance Dataset
+  - ds004959 # Probing hippocampal stimulation in experimental temporal lobe epilepsy with functional MRI
+  - ds004965 # Truecrime
+  - ds004974 # MRI mapping of hemodynamics in the human spinal cord
+  - ds004976 # NDUFS4_mouse
+  - ds004996 # NeuroEngage
+  - ds005003 # Retrospective Task/Rest fMRI Data from Tumor Patients
+  - ds005009 # Simultaneous cortical, subcortical, and brainstem mapping of sensory activation
+  - ds005012 # Adolescent Health Risk Behavior Study
+  - ds005016 # MBSR
+  - ds005017 # POP
+  - ds005026 # Hearing loss Connectome
+  - ds005027 # Michigan Longitudinal Study
+  - ds005038 # Modality-based Multitasking, practice data
+  - ds005040 # Political Moralization (PMM)
+  - ds005047 # A large-scale fMRI dataset in response to short naturalistic facial expressions videos
+  - ds005050 # Neural codes track prior events in a narrative and predict subsequent memory for details
+  - ds005069 # test
+  - ds005072 # test
+  - ds005073 # The Neural Basis of Visual Shape Completion in Schizophrenia and Bipolar Disorder
+  - ds005075 # Simultanous Brain and SpinalCord: and fMRI dataset during resting-state
+  - ds005085 # Sequence pilot: multiecho and multiband fMRI
+  - ds005088 # Neural Correlates of Lidocaine Analgesic (NLA) Study
+  - ds005115 # 28andHe
+  - ds005118 # Weill Cornell Medicine Multi-echo (WCM-ME) Dataset
+  - ds005123 # Social Reward and Aging: A Preliminary Multi-echo fMRI and Diffusion Dataset
+  - ds005125 # The brain hierarchically represents the past and future during multistep anticipation
+  - ds005126 # A neuroimaging dataset during sequential color qualia similarity judgments
+  - ds005127 # AMRI 16-N-0031 sleep1
+  - ds005128 # Deception Signaling Task
+  - ds005134 # Sequence test for multiband DWI and magnetization transfer sequence
+  - ds005139 # SCNU-Mandarin-Cantonese-dataset
+  - ds005143 # Spinal Cord fMRI Segmentation Database (Multi-subject)
+  - ds005148 # WMFS
+  - ds005165 # Modeling short visual events through the BOLD Moments video fMRI dataset and metadata.
+  - ds005166 # A framework for leveraging technology to probe mechanism: A proof of concept study of inhibitory control
+  - ds005191 # Mind Captioning
+  - ds005194 # Differential cortical and subcortical visual processing with eyes shut
+  - ds005203 # Arrows and Gaze.
+  - ds005215 # NarrativePuzzle
+  - ds005226 # An fMRI Dataset of Human Interpretation of Images with Varying Degrees of Occlusion
+  - ds005230 # Reinforcement-Learning Generalization
+  - ds005233 # Bat rsfMRI
+  - ds005237 # Transdiagnostic Connectome Project
+  - ds005239 # motor-fmri
+  - ds005256 # A multimodal fMRI dataset unifying naturalistic processes with a rich array of experimental tasks
+  - ds005263 # SoCal Kinesia and Incentivization for Parkinson's Disease (SKIP): Incentivized Reaching
+  - ds005264 # SoCal Kinesia and Incentivization for Parkinson's Disease (SKIP): Ultra-High Field Functional Connectivity
+  - ds005265 # SoCal Kinesia and Incentivization for Parkinson's Disease (SKIP): Approach-Avoid
+  - ds005266 # SoCal Kinesia and Incentivization for Parkinson's Disease (SKIP): Active Escape
+  - ds005267 # Fixating Targets in Visual Search: The Role of Dorsal and Ventral Attention Networks in the Processing of Relevance and Rarity
+  - ds005270 # BOLD variability during cognitive control for an adult lifespan sample
+  - ds005295 # TODO: name of the dataset
+  - ds005304 # Neural Bases of Psychological Reactance: An fMRI Study on Assertive and Non-assertive Health Communication
+  - ds005329 # Are the ventral anterior temporal lobes crucial for processing conceptual knowledge during spoken word production? fMRI evidence from auditory naming
+  - ds005339 # Yale_reading_dataset
+  - ds005341 # PREDYS
+  - ds005345 # Le Petit Prince Multitalker: Naturalistic 7T fMRI and EEG Dataset
+  - ds005346 # BABA: Naturalistic fMRI and MEG Dataset
+  - ds005354 # geo-nav-fmri
+  - ds005355 # BSC_BIDS_071724
+  - ds005357 # Neurogame Project
+  - ds005364 # neuroCOVID MRI dWI and fMRI with reversal learning
+  - ds005365 # Neurobiological substrates of Altered State of Consciousness Induced by High Ventilation Breathwork
+  - ds005366 # Large-scale fMRI dataset for the design of motor-based Brain-Computer Interfaces
+  - ds005374 # Object recognition in healthy aging (ORHA) - fMRI
+  - ds005375 # POLEX
+  - ds005381 # Discrimination-Estimation Task
+  - ds005386 # AttExp_fMRI
+  - ds005402 # MPTP mouse
+  - ds005405 # Protecting the Aging Brain - fMRI study of the brain in ketosis
+  - ds005413 # Expectation effects on pain and visual perception
+  - ds005418 # Cerebrovascular Reactivity Normative Dataset
+  - ds005427 # The neural dynamics associated with computational complexity
+  - ds005449 # Valenced tactile information is evoked by neutral visual cues following emotional learning
+  - ds005454 # fMRIPrep boot camp -- 7T training dataset
+  - ds005455 # An fMRI dataset for investigating language control and cognitive control in bilinguals
+  - ds005460 # CLIMATE BRAIN - Questionnaires, Tasks and the Neuroimaging Dataset
+  - ds005464 # Priority
+  - ds005467 # University of Florida Mouse Sepsis fMRI Study
+  - ds005468 # Coordinated Representations for Naturalistic Memory Encoding and Retrieval in Hippocampal Neural Subspaces
+  - ds005469 # Sense of agency in free and coerced moral decision-making among civilians and military personnel
+  - ds005479 # Monetary Incentive Delay task
+  - ds005492 # Neurowater Project
+  - ds005496 # Whisker Stim
+  - ds005497 # Visual Stim
+  - ds005498 # Single-pulse TMS fMRI
+  - ds005503 # In silico discovery of representational relationships across visual cortex
+  - ds005504 # Psychosocial adversity and inhibitory control: an fMRI study of children growing up in extreme poverty
+  - ds005518 # Deciphering the neural responses to a naturalistic persuasive message
+  - ds005521 # Macaque Color, Contrast, and Spatial Frequency Dataset
+  - ds005525 # Circadian misalignment and energy balance
+  - ds005530 # Depotentiation of emotional reactivity using TMR during REM sleep
+  - ds005531 # Narrative Movie fMRI Dataset
+  - ds005533 # High-quality multimodal MRI with simultaneous EEG using conductive ink and polymer-thick film nets
+  - ds005534 # MultiRat_se
+  - ds005551 # Testing neural mechanisms of event segmentation with fMRI
+  - ds005559 # Item and spatial pattern separation
+  - ds005562 # AVScenes Aphantasia
+  - ds005571 # Expectation of Conflict Stimuli
+  - ds005573 # A comparison of resting state functional magnetic resonance imaging to invasive electrocortical stimulation for sensorimotor mapping in pediatric patients
+  - ds005576 # dataset for 7T odor fMRI experiment
+  - ds005577 # Functional and structural differences in adults with dyslexia
+  - ds005581 # Integration of overlapping sequences emerges with consolidation through mPFC neural ensembles and hippocampal-cortical connectivity
+  - ds005588 # SoDec - Responsibility fMRI experiment dataset
+  - ds005596 # A naturalistic fMRI dataset in response to puclic speaking
+  - ds005597 # Retrospective Task/Rest fMRI Data from Tumor Patients - for Sora
+  - ds005598 # Visuomotor Rotation Learning and Reward-based motor learning
+  - ds005600 # TODO: name of the dataset
+  - ds005603 # Mitchell_Hacker_2013
+  - ds005604 # TODO: name of the dataset
+  - ds005613 # NEBULA101 NeuroBehavioural Understanding of Language Aptitude
+  - ds005623 # test
+  - ds005625 # Connectomix test dataset 1
+  - ds005635 # Effects of environmental enrichment on functional connectivity in C58 mice (juvenile cohort)
+  - ds005636 # Effects of environmental enrichment on functional connectivity in C58 mice (adult cohort)
+  - ds005639 # Human V4 size predicts crowding distance
+  - ds005658 # socialaha
+  - ds005684 # An fMRI dataset during sequential color qualia similarity judgments
+  - ds005687 # 2016GinRatAnesth
+  - ds005699 # Connectomix test dataset 2
+  - ds005700 # NeuroEmo: An fMRI Dataset for Emotion Recognition
+  - ds005704 # How sturdy is your memory palace? Reliable room representations predict subsequent reinstatement of placed objects
+  - ds005713 # A large-scale dataset of pre- and post-surgical MRI data in patients with chronic trigeminal neuralgia
+  - ds005717 # An fMRI dataset during a silent movie watching task
+  - ds005731 # Round-robin interpersonal perception
+  - ds005733 # Avatar task
+  - ds005747 # 7T fMRI Resting-state Dataset
+  - ds005752 # The NIMH Healthy Research Volunteer Dataset
+  - ds005754 # Multivariate Assessment of Inhibitory Control in Youth: Links with Psychopathology and Brain Function Dataset
+  - ds005783 # MRI data from 17 adults viewing navigational affordances and ego-motion in dynamic scenes
+  - ds005795 # MULTI-CLARID (Multimodal Category Learning and Resting-state Imaging Data)
+  - ds005839 # GABA Pain fMRI
+  - ds005850 # Spoken narrative comprehension in Chinese
+  - ds005874 # An fMRI Dataset for Appetite Neural Correlates in People Living with Motor Neuron Disease
+  - ds005875 # China’s Social Fake News database release with brain structural, functional, and behavioural measures
+  - ds005880 # BIDS Dataset for the Diminished Seventh Chord
+  - ds005882 # Integration of contextual reward motivation with category representations
+  - ds005883 # CoSpine Database_pain_dataset
+  - ds005884 # CoSpine Database_motor_dataset
+  - ds005891 # RSfMRI
+  - ds005892 # Resting State MRI data from healthy control (HC), Parkinson's disease with normal cognition (PD-NC), and Parkinson's disease with mild cognitive impairment (PD-MCI) cohorts
+  - ds005894 # MoL fmri dataset
+  - ds005896 # Structural and functional MRI dataset from the Adolescent Health and Development in Context (AHDC) study in Columbus, Ohio
+  - ds005899 # ADHD Dualcontrol Dataset
+  - ds005901 # Structural and functional MRI dataset from the Adolescent Health and Development in Context (AHDC) study in Columbus, Ohio
+  - ds005903 # Neural correlates of attentional shifts driven by the gaze of others
+  - ds005906 # Test-retest reliability of resting-state functional magnetic resonance imaging during deep brain stimulation for Parkinson’s disease: an open-source dataset
+  - ds005917 # NIMH Ketamine Mechanism of Action Study
+  - ds005920 # A naturalistic fMRI dataset in response to puclic speaking
+  - ds005933 # Foveal Feedback
+  - ds005934 # Multiple-Demand Network encoding geometry balances generalization and dimensionality during novel task assembly.
+  - ds005947 # Repulsion of hippocampal representations driven by distinct internal beliefs.
+  - ds005980 # rule learning
+  - ds006005 # The temporal specificity of BOLD fMRI is systematically related to anatomical and vascular features of the human brain
+  - ds006010 # POGS_fMRI
+  - ds006021 # Learning to read in different writing systems
+  - ds006023 # University of Florida Mouse APP-PS1 fMRI Study
+  - ds006033 # Synchronous EEG and fMRI dataset on inner speech
+  - ds006039 # Category-specific Associative Inference in Memory Dataset
+  - ds006040 # Sustained Attention Task (gradCPT) Dataset using simultaneous EEG-fMRI and DTI
+  - ds006045 # Brain Functional Connectivity and Anatomical Features as Predictors of Cognitive Behavioral Therapy Outcome for Anxiety in Youths
+  - ds006067 # ThinkAloud
+  - ds006072 # Psilocybin Precision Functional Mapping (data from Psilocybin desynchronizes the human brain)
+  - ds006092 # CogRief Study
+  - ds006105 # Skewed Gambling Task: Deconstructing neural predictors of risky choice
+  - ds006108 # Skewed Gambling Task: Deconstructing neural predictors of risky choice
+  - ds006111 # Stanford Emotional Narratives fMRI Dataset
+  - ds006128 # Data for "Modeling 2D Spatio-Tactile Population Receptive Fields of the Fingertip in Human Primary Somatosensory Cortex"
+  - ds006131 # PAFIN: PennLINC AFfective INstability
+  - ds006148 # QNL NegativeBOLD Database
+  - ds006156 # Neural Processes in Emerging Adults with Type I Diabetes: How Do Brain Processes Relate to Disease Management?
+  - ds006179 # TODO: name of the dataset
+  - ds006185 # PAFIN: PennLINC AFfective INstability- fMRIPrep Derivatives
+  - ds006190 # PAFIN: PennLINC AFfective INstability- TEDANA Derivatives
+  - ds006193 # PAFIN: PennLINC AFfective INstability (Test Dataset)
+  - ds006206 # amri_epi
+  - ds006207 # Functional localization of visual motion area FST in humans
+  - ds006209 # Project Name
+  - ds006211 # Brain bases for navigating acoustic features - fMRI dataset
+  - ds006212 # Assess microvascular volumetric pulsatility index by VASO
+  - ds006239 # A fMRI neuroimaging dataset of word reading with semantic and phonological localizers in children and adolescents
+  - ds006240 # Bilingual speech production in language switching task with functional localizers
+  - ds006243 # Empathic Pain Task
+  - ds006265 # TOAM – Trajectory of a Memory Trace. Human episodic memory 7T fMRI dataset
+  - ds006266 # TOAM – Trajectory of a Memory Trace. Human episodic memory 7T fMRI dataset
+  - ds006303 # Reduced Threat-Related Neural Efficiency: A Possible Biomarker for Pediatric Anxiety Disorder.
+  - ds006319 # Sound Reconstruction
+  - ds006373 # Cast Dataset
+  - ds006395 # Upper limb dystonia, cervical dystonia and healthy controls dataset
+  - ds006401 # MID/ToM fMRI Dataset
+  - ds006407 # Brain-wide spatiotemporally distinct traveling waves drive anxiety-like behaviors in mice
+  - ds006472 # Population Receptive Fields in Developmental Prosopagnosics and Controls
+  - ds006483 # Neural Mechanisms of Visual Quality Perception and Adaptability in Visual Pathway
+  - ds006506 # Multipred project
+  - ds006512 # Spatial attention alters visual cortical representation during target anticipation
+  - ds006515 # Chicago Attention and Thoughts
+  - ds006550 # ACCsubregions_data
+  - ds006559 # Attitude Change Study 1 Persuade
+  - ds006564 # Converted TUD fMRI Dataset
+  - ds006566 # RSfMRI_Manipulation
+  - ds006568 # Attitude Change Study 2 Debate
+  - ds006572 # RSfMRI_Vision
+  - ds006576 # The role of REM sleep in neural differentiation of memories in the hippocampus
+  - ds006577 # NIMH Gamified Attention Bias Modification Training to Augment CBT for Youth Anxiety Disorders
+  - ds006583 # Using Music to Measure Affective Transitions
+  - ds006592 # The First Comprehensive Study of Early-Emerging Prosopometamorphopsia
+  - ds006594 # RSfMRI_Function
+  - ds006598 # PAN: Precision targeting of Association Networks
+  - ds006601 # The neural basis of attentional deployment for emotion regulation in affective forecasting of medical outcome trade-offs
+  - ds006616 # fast fMRI - object dataset
+  - ds006623 # Michigan Human Anesthesia fMRI Dataset-1
+  - ds006628 # Cross-Modal Hierarchical Control
+  - ds006630 # Sample Data for Decoding Continuous Character-based Language from Non-invasive Brain Recordings
+  - ds006636 # Morphological Awareness in Readers With and Without Dyslexia
+  - ds006642 # Naturalistic Neuroimaging Database 3T+
+  - ds006661 # Rapid decoding of neural information representation from ultra-fast functional magnetic resonance imaging signals
+  - ds006663 # Longitudinal in vivo MRI of C57BL6J mice: T1w, RARE T2w, PDw, MTw, DWI, BOLD rsfMRI
+  - ds006677 # Sherlock and localizers
+  - ds006683 # RT Disengagement
+  - ds006686 # Effects of older age on neural prototype and exemplar correlates
+  - ds006693 # NODEAP fMRI dataset
+  - ds006707 # Night Owls Scan Club
+  - ds006729 # R01_Neuromuscular_Signature_Pilot
+  - ds006731 # Resting state and task based functional connectivity reveal distinct mPFC and hippocampal network alterations in major depressive disorder.
+  - ds006736 # CS_fmri
+  - ds006798 # SemReps-8K
+  - ds006805 # Adaptive recruitment of cortex-wide recurrence for visual object recognition (fMRI)
+  - ds006815 # Deep Extensive Imaging of Person in Pain (DEIPP) dataset
+  - ds006821 # Quantum
+  - ds006826 # Using Functional Magnetic Resonance Imaging to Explore the Flashed Face Distortion Effect
+  - ds006833 # DeepMReye
+  - ds006844 # Sexing the parental brain in shopping: an fMRI study
+  - ds006893 # The interplay of central insulin and menstrual cycle on functional brain networks and neural food cue reactivity in women
+  - ds006905 # Organizational Skills Training
+  - ds006926 # Complex multi-echo fMRI dataset: New strategies in processing of multi-echo data
+  - ds006928 # Distinct Roles of Deep and Superficial Cortical Layers in Tone Prediction, Comparison, and Adaptation in Human Auditory Cortex
+  - ds006933 # Discrete and Continuous Non-symbolic Ratio Representations
+  - ds006943 # The_BUCNI_EnvSounds_1back
+  - ds006944 # One-person corticospinal fMRI dataset for Stanford Spinal Cord workshop 2025
+  - ds006945 # Structural MRI and fMRI of Participants Performing Kinesthetic Motor Imagery of Walking vs. Standing While Viewing a First‑Person Exoskeleton Video Stimulus (11 Stop‑Walk‑Stop Cycles)
+  - ds006947 # Dense complex-valued partial brain BOLD of passive audiovisual movie presentations
+  - ds006948 # Linking Subjective Experience of Anxiety to Brain Function using Natural Language Processing.
+  - ds006952 # PSYCH-REST
+  - ds006971 # Impact of multi-echo ICA modeling decisions on motor-task fMRI analysis
+  - ds007022 # LEARNING BRAIN: The time course of neuronal plasticity underlying learning in humans – a longitudinal neuroimaging study
+  - ds007026 # stressrisk_openNeuro
+  - ds007034 # Associative Learning fMRI 7T Dataset
+  - ds007036 # Multimodal ultra-high-field MRI, clinical, cognitive, and genetic profiles across the ALS–FTD spectrum.
+  - ds007046 # Vision for action
+  - ds007048 # Whole-Brain Auditory Mapping with 3T Multi-Echo fMRI in healthy participants
+  - ds007063 # Hippocampal connectivity predicting memory specificity and memory generalization abilities
+  - ds007067 # spine_fMRI_7T
+  - ds007070 # fMRIPrep Derivatives for SpaceTop
+  - ds007100 # Resting-state fMRI in Awake Mice
+  - ds007102 # Famous Faces and Places Project (FFP)
+  - ds007109 # Associative Learning fMRI 7T Dataset
+  - ds007111 # NEUROLINGUA: A Neuroimaging Database Tailored to Unraveling the Complexity of Multilingual Comprehension.
+  - ds007115 # Neural Mechanisms of Cognitive Conflict: Processing COVID-19 Vaccine Misinformation
+  - ds007116 # Penn LEAD - Penn Longitudinal Executive functioning in Adolescent Development
+  - ds007122 # 7T fMRI VASO of the human hippocampus
+  - ds007126 # An open fMRI dataset examining the effects of online social and non-social information distraction on global-local attention
+  - ds007127 # Assimilation
+  - ds007135 # Investigating Neuroepigenetic Alterations in Chronic Low Back Pain with PET/MR
+  - ds007156 # Neural correlates of implicit memory for reoccurring sound patterns
+  - ds007179 # Neural Responses to Error in Youth
+  - ds007181 # Structural MRI, Resting-state fMRI, and PSG/EEG Dataset of Zoster-associated Neuralgia
+  - ds007182 # PRIMAS: Precision Functional Imaging in Autism
+  - ds007185 # Neural Responses to Curiosity in Young Children
+  - ds007216 # A multi-session simultaneous EEG-fMRI dataset with online experience sampling
+  - ds007231 # Interactions between sensory-biased and supramodal working memory networks in the human cerebral cortex
+  - ds007267 # A densely sampled fMRI dataset for investigating food valuation
+  - ds007272 # SemReps-8K
+  - ds007275 # Semantic Mnemonic Similarity Task (sMST) - fMRI dataset
+  - ds007276 # Language Task Battery
+  - ds007283 # NYU-NEI Dataset
+  - ds007286 # YaleNeuroConnect
+  - ds007305 # Neural Computation and Comparison of Value in Simple Choice
+  - ds007313 # Brain and spinal cord fMRI and qMRI - Single participant
+  - ds007318 # fMRI Study Dataset
+  - ds007328 # Dense longitudinal single-subject multimodal MRI dataset acquired via self-administered scanning
+  - ds007329 # hyperface: a naturalistic fMRI dataset to characterize human face processing
+  - ds007335 # Superior Colliculus Pathways for Looming and Threat
+  - ds007342 # Bilingual language processing: reading words, sentences, and narratives with functional localizers
+  - ds007345 # Multimodal Brain MRI and Clinical Data in Olfactory Groove Meningioma: A Prospective Data Report
+  - ds007354 # A 5.0T Ultra-High-Field fMRI Dataset for Naturalistic Visual Scene Processing
+  - ds007368 # CategorySelectiveSignatures
+  - ds007369 # Invariant Versus Context-Specific Representation of Face Shape and Motion in the Face Network
+  - ds007376 # Tracking ongoing cognition in individuals using brief, whole-brain functional connectivity patterns
+  - ds007384 # ds007384
+  - ds007386 # MOFOMIC-NIMF3
+  - ds007387 # MOFOMIC-NIMF4
+  - ds007388 # MOFOMIC-NIMF2
+  - ds007391 # MOFOMIC-NIMF1
+  - ds007393 # Representations of Sentence Meaning in the Human Brain (RSMB) Dataset
+  - ds007394 # Internal Narratives fMRI Dataset
+  - ds007396 # Feasibility of integrating Real-Time fMRI Neurofeedback with rTMS: study design, preliminary results, and technical challenges.
+  - ds007407 # Darkend Auditory Narrative Repeated Listening fMRI
+  - ds007408 # topo
+  - ds007436 # Multisensory learning dataset
+  - ds007441 # Human Dignity
+  - ds007442 # Simultaneous cortical responses to multiple written words
+  - ds007446 # Late Unbalanced Bilinguals Dataset: Structural and Functional MRI data with functional localizers
+  - ds007456 # Manga dataset
+  - ds007463 # Very-High-Density Diffuse Optical Tomography System Validation Dataset
+  - ds007468 # Brain mechanisms for processing systematic sound-to-meaning mappings for concrete and abstract concepts
+  - ds007474 # 2-step task reinforcement learning fMRI dataset
+  - ds007486 # Social Reward Processing, Response Inhibition, and Cue Reactivity in Problem Gamblers
+  - ds007508 # Numerosity and risk dataset
+  - ds007510 # fMRI hyperscanning dataset of interpersonal motor synchrony during a circular movement task
+  - ds007512 # SemReps-8K-attention-and-imagery
+  - ds007513 # Reward learning fMRI dataset
+  - ds007522 # Precision Aging Network: Closing the Gap Between Cognitive Healthspan and Human Lifespan
+  - ds007532 # Spatial and Semantic Sequence Memory fMRI Dataset
+  - ds007534 # Neuroil
+  - ds007535 # SpeechHemi
+  - ds007543 # Open data of VNfMRI
+  - ds007544 # Naturalistic Social Mind Neuroimaging Database (NSM)
+  - ds007588 # Breath-modulation CVR in an aging cohort
+  - ds007626 # Hippocampal Reactivation Trades Episodic Detail for Semantic Gist in Human Memory
+  - ds007637 # Single-echo/multi-echo comparison pilot
+  - ds007645 # Cross-linguistic song listening fMRI dataset
+  - ds007661 # Motor Task Multi-Echo fMRI - fMRIPrep Derivatives
+  - ds007693 # Ultraprocessed foods elicit distinct metabolic and neural responses when compared to non-ultraprocessed foods
+  - ds007694 # TODO: name of the dataset
+  - ds007745 # RSA of Sub-Components of Reading Study
+  - ds007752 # BCCWJ-fMRI
+  - ds007761 # Cortex-specific inversion of visual responses during sleep
+  - ds007780 # Auditory HRF
+  - ds007783 # fMRI Dataset for Studying Propofol Anesthesia Mechanisms with Awake Baseline in Mice
+  - ds007791 # ffadims
+  - ds007792 # Cross-cue reconstruction of perceived 3D object structure from human visual cortex
+  - ds007799 # Feedback to deep layers in human V1 during perceptual filling-in
+  - ds007806 # SPfMRS Social Processing Dataset
+  - ds007816 # Visual Semantic Encoding and Identification of Naturalistic Movies via High-Density Diffuse Optical Tomography
+  - ds007819 # BindingWM
+  - ds007831 # The Georgetown Reading in Aging Neuroimaging Dataset (GRAND)
+  - ds007847 # Name of your dataset
+  - ds007857 # Michigan Neural Distinctiveness (MiND) Study
+  - ds007859 # A sex-balanced longitudinal developmental task-free fMRI rat dataset
+  - ds007862 # my_proj
+  - ds007892 # Neurohomiletics
+  - ds007908 # Multi-scale, multi-modal imaging assessment of trajectories of cognitive impairment in Multiple Sclerosis
+  - ds007921 # Chakra Meditation fMRI Dataset
+  - ds007932 # spine_fMRI_7T_1mm_vs_3mm
+  - ds007942 # Behaviorally-relevant features of observed actions dominate cortical representational geometry in natural vision
+  - ds007946 # fast fMRI pilot dataset
+  - ds007947 # Infant Scene Selectivity (ISS)
+  - ds007953 # Social Detection 7T
+  - ds008022 # Stable cortical body maps before and after arm amputation
+  - ds008039 # learning-habits
+  - ds008055 # Scientific Creativity MRI Dataset
+  - ds008064 # Individualized fMRI-guided rTMS combined with Self-System Therapy versus mindfulness exercises in treatment-resistant depression
+  - ds008066 # Choice Overload fMRI Dataset
+  - ds008070 # Evaluating Approaches for Inference Testing of Whole-Brain Densely Sampled Single-Subject Task fMRI Data
+  - ds008110 # OCD Structural and Functional Connectivity Study
+  - ds008143 # Synthesizing images to localize CNN layers in the human brain
+  - ds008159 # Stretch-Evoked Motor Responses in the Brainstem are Modulated by Task Instructions
+  - ds008162 # Precision drawing during task fMRI in healthy adults and individuals with peripheral nerve injury
+  - ds008174 # Continuous theta-burst stimulation to a lesion network in cervical dystonia: a randomized, double-blind, sham-controlled, pilot trial
+  - ds008254 # REQUIRED. Name of the dataset
+  - ds008255 # Odor and Visual Similarity MRI Experiment
+  - ds008366 # Memory Guided Visual Search (MGVS)
+  - ds008384 # QUANTUM_4S
+  - ds008447 # Dataset: Modality-specific reactive and predictive response to sensory stimulation in the human superior colliculus
+  - ds008453 # Cross-Video Neural Synchronization Forecasts Real-World Crowdfunding Outcomes
+  - ds008460 # Frequency Cortical Magnification Auditory Cortex 7T
+  - ds008464 # Friends
+  - ds008495 # SI-Neural-Computations
+  - ds008507 # RetinoMaps
+  - ds008557 # Naturalistic Social Mind Neuroimaging Database (NSM)
+  - ds008579 # GRMPY
+  - ds008583 # Neural mechanisms underlying decisions to express or suppress emotions
+  - ds008589 # Heat/Tactile FUS stimulus driven fMRI data with Anatomic T1w Images
+  - ds008597 # EmotionDynamics: Continuous emotional responses during naturalistic music listening
+  - ds008600 # Effect of Perceptually Challenging Conditions on Speech and Sign Language Perception
+  - ds008704 # Quartet 3T data
+  - ds008714 # Naturalistic Neuroimaging Database - Teens
+  - ds008727 # CorrNet_Dataset
+  - ds008745 # Neural representations of speech production in neocortical and cerebellar regions
+  - ds008765 # Taxonomic and Thematic Semantic Relationships across the Adult Lifespan
+  - ds008784 # Dermatomal_Mapping_R01_Aim1
+  - ds008786 # Region-specific uncoupling of oxygen and glucose metabolism in the human cortex during visual stimulation
+  - ds008792 # Test-retest accelerated single-echo and multi-echo fMRI dataset for reliability and reproducibility assessment
+  - ds008803 # Lumbosacral spinal cord task-based fMRI (motor, stretch, tendon vibration) and high-resolution anatomical MRI dataset
+  - ds008813 # PSYCH-REST
+  - ds008821 # Value_pRF Experiment1
+  - ds008822 # Value_pRF Experiment2
+  - ds008830 # Distributed range adaptation in human parietal encoding of numbers
+  - ds008844 # The Neural Basis of Morphological Learning of Words
+  - ds008849 # The human hippocampus supports auditory coding and multisensory integration
+  - ds008870 # Is Geometry the Language of Mathematics or is Space the Language of Both? (fMRI study)
+  - ds008898 # sample dataset for odor- and speech-evoked fMRI experiment at 7 Tesla
+  - ds008919 # TPIL_CLBP_no_treatment_longitudinal
+  - ds008941 # In-group neural alignment serves as a biomarker of social identity
+  - ds008942 # Distinct spatial organization of human hippocampal perfusion and microvascular pulsatility across age
+  - ds008948 # Grid-like coding of affective space
+  - ds008951 # Abeta mouse dynamic functional connectivity study
+  - ds008963 # PEACE: Mental simulation of walking in forest and city environments with body-focused versus external attention (fMRI)
+  - ds008970 # UMR-5T human MRI
+  - ds008985 # Stroop and Go/No-Go structural MRI and task events
+  - ds008987 # Adult resting-state fMRI data for three cortical scene systems
+  - ds009010 # Squirrel monkey spinal cord normalized fMRI data in the the custom template space
+  - ds009028 # SIAT awake-mouse MRI
+  - ds009055 # Young Adult Eating Habits
+  - ds009057 # Squirrel monkey spinal cord normalized fMRI data in the the custom template space
+  - ds009062 # Wanglab_vmPFC
+  - ds009090 # AL1 multimodal EEG-fMRI dataset (defaced)
+  - ds009107 # PSYCH-REST
+  - ds009115 # Neural correlates of prediction errors of perceived exertion: an fMRI dataset
+  - ds009142 # Re-evaluating Laminar Specificity of Working Memory in Human Prefrontal Cortex
+  - ds009145 # Aging spatial memory
+  - ds009150 # A sex-balanced longitudinal developmental resting-state fMRI rat dataset
+  - ds009155 # Spatial Representation Experiment
+  - ds009181 # NYU-NEI
+  - ds009202 # Neural arbitration between social learning strategies depends on others’ reliability
+# Prefer fsLR CIFTI. Raw BOLD remains in the catalogue for audit and future fMRIPrep runs.
+preferred_input: cifti
+include_raw_fallback: true

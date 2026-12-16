@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stroke-fm-pipeline"
+version = "0.1.0"
+description = "OpenNeuro fMRI cataloguing and GitHub Actions orchestration for stroke brain foundation models"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "hieudoanm" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = []
+
+[project.optional-dependencies]
+data = [
+  "nibabel==5.5.0",
+  "numpy==2.5.5",
+]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.7",
+]
+all = [
+  "nibabel==5.5.0",
+  "numpy==2.5.5",
+  "pytest==9.2.0",
+  "ruff==0.17.7",
+]
+
+[project.urls]
+Source = "https://github.com/hieudoanm/stroke.fm"
+
+[project.scripts]
+stroke-fm-pipeline = "stroke_ai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["stroke_ai*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["stroke_ai"]

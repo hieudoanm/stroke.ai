@@ -1,0 +1,13 @@
+{
+  "experiment": "ds004884-wab-aq",
+  "dataset_id": "ds004884",
+  "description": "Predict continuous Western Aphasia Battery Aphasia Quotient from resting-state fMRI, demographics, assessment timing, and lesion-mask summaries.",
+  "tasks": ["rest"],
+  "include_lesion_covariates": true,
+  "covariates": ["sex", "age_at_stroke", "race", "wab_days"],
+  "target": {
+    "type": "regression",
+    "field": "wab_aq",
+    "units": "WAB Aphasia Quotient"
+  }
+}

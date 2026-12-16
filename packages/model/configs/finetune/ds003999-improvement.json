@@ -1,0 +1,27 @@
+{
+  "experiment": "ds003999-improvement",
+  "dataset_id": "ds003999",
+  "description": "Predict rehabilitation improvement, defined as pre_score minus post_score, from pre-intervention resting-state fMRI and baseline covariates.",
+  "sessions": ["pre"],
+  "tasks": ["rest"],
+  "include_lesion_covariates": true,
+  "covariates": [
+    "sex",
+    "time_after_stroke",
+    "pre_score",
+    "hemisphere",
+    "type",
+    "size",
+    "Broca",
+    "Wernike",
+    "Basal",
+    "Thalamus"
+  ],
+  "target": {
+    "type": "regression",
+    "derived": "improvement",
+    "baseline_field": "pre_score",
+    "outcome_field": "post_score",
+    "units": "Vasserman scale point reduction"
+  }
+}

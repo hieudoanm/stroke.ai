@@ -1,0 +1,205 @@
+name: 06 / Validate and fine-tune stroke cohorts
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Smoke validates the code path on synthetic CPU data; production expects cohort tensors/BIDS metadata and a foundation checkpoint'
+        type: choice
+        options: [smoke, production]
+        default: smoke
+      experiment:
+        description: 'Supervised experiment to run'
+        type: choice
+        options:
+          - all
+          - ds003999-post-score
+          - ds003999-improvement
+          - ds004884-wab-aq
+          - ds004884-wab-type
+        default: all
+      validation_scheme:
+        description: 'Participant-disjoint validation scheme'
+        type: choice
+        options: [holdout, kfold]
+        default: holdout
+      folds:
+        description: 'Outer participant-disjoint folds when validation_scheme=kfold'
+        required: false
+        default: '5'
+      storage_root:
+        description: 'Self-hosted runner storage root'
+        required: false
+        default: '/mnt/stroke-fm'
+      tensor_root:
+        description: 'Root containing dataset tensor outputs'
+        required: false
+        default: '/mnt/stroke-fm/tensors/fmriprep'
+      bids_root:
+        description: 'Root containing complete downloaded BIDS datasets'
+        required: false
+        default: '/mnt/stroke-fm/bids'
+      foundation_checkpoint:
+        description: 'Pretrained foundation checkpoint used to initialize production fine-tuning'
+        required: false
+        default: '/mnt/stroke-fm/runs/foundation/last.pt'
+      output_root:
+        description: 'Fine-tuning output root'
+        required: false
+        default: '/mnt/stroke-fm/runs/stroke-finetune'
+      epochs:
+        description: 'Fine-tuning epochs per split/fold'
+        required: false
+        default: '20'
+      batch_size:
+        description: 'Windows per optimization batch'
+        required: false
+        default: '4'
+      learning_rate:
+        description: 'Fine-tuning learning rate'
+        required: false
+        default: '0.0001'
+      freeze_encoder:
+        description: 'Freeze the foundation encoder and train only the outcome head'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-finetune:
+    if: ${{ inputs.mode == 'smoke' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: uv sync --locked --project packages/model --extra dev --extra data
+      - name: Synthetic regression fine-tune
+        run: |
+          uv run --no-sync --project packages/model python -m stroke_model.finetune \
+            --synthetic --task-type regression --epochs 2 --limit-steps 2 \
+            --batch-size 4 --num-workers 0 --model-config smoke --cpu \
+            --output-root runs/finetune-smoke/regression
+      - name: Synthetic classification fine-tune
+        run: |
+          uv run --no-sync --project packages/model python -m stroke_model.finetune \
+            --synthetic --task-type classification --epochs 2 --limit-steps 2 \
+            --batch-size 4 --num-workers 0 --model-config smoke --cpu \
+            --output-root runs/finetune-smoke/classification
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stroke-fm-finetune-smoke
+          path: runs/finetune-smoke
+          retention-days: 7
+
+  production-finetune:
+    if: ${{ inputs.mode == 'production' }}
+    runs-on: [self-hosted, linux, x64, gpu, large-storage]
+    timeout-minutes: 4320
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: uv sync --locked --project packages/model --extra data
+      - name: Check production inputs
+        env:
+          TENSOR_ROOT: ${{ inputs.tensor_root }}
+          BIDS_ROOT: ${{ inputs.bids_root }}
+          FOUNDATION_CHECKPOINT: ${{ inputs.foundation_checkpoint }}
+        run: |
+          test -d "$TENSOR_ROOT"
+          test -d "$BIDS_ROOT"
+          test -f "$FOUNDATION_CHECKPOINT"
+      - name: Build cohort manifests
+        env:
+          TENSOR_ROOT: ${{ inputs.tensor_root }}
+          BIDS_ROOT: ${{ inputs.bids_root }}
+          OUTPUT_ROOT: ${{ inputs.output_root }}
+          EXPERIMENT: ${{ inputs.experiment }}
+        run: |
+          mkdir -p "$OUTPUT_ROOT/manifests"
+          configs=(ds003999-post-score ds003999-improvement ds004884-wab-aq ds004884-wab-type)
+          if [ "$EXPERIMENT" != all ]; then configs=("$EXPERIMENT"); fi
+          for experiment in "${configs[@]}"; do
+            dataset_id="${experiment%%-*}"
+            uv run --no-sync --project packages/model stroke-fm-cohort \
+              --config "packages/model/configs/finetune/${experiment}.json" \
+              --bids-dataset-root "${BIDS_ROOT}/${dataset_id}" \
+              --tensor-root "$TENSOR_ROOT" \
+              --output "${OUTPUT_ROOT}/manifests/${experiment}.json"
+          done
+      - name: Fine-tune and validate
+        env:
+          OUTPUT_ROOT: ${{ inputs.output_root }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          VALIDATION_SCHEME: ${{ inputs.validation_scheme }}
+          FOLDS: ${{ inputs.folds }}
+          FOUNDATION_CHECKPOINT: ${{ inputs.foundation_checkpoint }}
+          EPOCHS: ${{ inputs.epochs }}
+          BATCH_SIZE: ${{ inputs.batch_size }}
+          LEARNING_RATE: ${{ inputs.learning_rate }}
+          FREEZE_ENCODER: ${{ inputs.freeze_encoder }}
+        run: |
+          configs=(ds003999-post-score ds003999-improvement ds004884-wab-aq ds004884-wab-type)
+          if [ "$EXPERIMENT" != all ]; then configs=("$EXPERIMENT"); fi
+          freeze_args=()
+          if [ "$FREEZE_ENCODER" = true ]; then freeze_args+=(--freeze-encoder); fi
+          for experiment in "${configs[@]}"; do
+            if [ "$VALIDATION_SCHEME" = kfold ]; then
+              for ((fold=0; fold<FOLDS; fold++)); do
+                uv run --no-sync --project packages/model stroke-fm-finetune \
+                  --manifest "${OUTPUT_ROOT}/manifests/${experiment}.json" \
+                  --checkpoint "$FOUNDATION_CHECKPOINT" \
+                  --output-root "${OUTPUT_ROOT}/${experiment}/fold-${fold}" \
+                  --fold "$fold" --folds "$FOLDS" \
+                  --epochs "$EPOCHS" --batch-size "$BATCH_SIZE" \
+                  --learning-rate "$LEARNING_RATE" --model-config base \
+                  "${freeze_args[@]}"
+              done
+            else
+              uv run --no-sync --project packages/model stroke-fm-finetune \
+                --manifest "${OUTPUT_ROOT}/manifests/${experiment}.json" \
+                --checkpoint "$FOUNDATION_CHECKPOINT" \
+                --output-root "${OUTPUT_ROOT}/${experiment}/holdout" \
+                --epochs "$EPOCHS" --batch-size "$BATCH_SIZE" \
+                --learning-rate "$LEARNING_RATE" --model-config base \
+                "${freeze_args[@]}"
+            fi
+          done
+      - name: ds004498 longitudinal case study
+        env:
+          TENSOR_ROOT: ${{ inputs.tensor_root }}
+          OUTPUT_ROOT: ${{ inputs.output_root }}
+          FOUNDATION_CHECKPOINT: ${{ inputs.foundation_checkpoint }}
+        run: |
+          uv run --no-sync --project packages/model stroke-fm-case-study \
+            --dataset-id ds004498 \
+            --tensor-root "$TENSOR_ROOT" \
+            --checkpoint "$FOUNDATION_CHECKPOINT" \
+            --output-root "${OUTPUT_ROOT}/ds004498-case-study" \
+            --model-config base
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stroke-fm-cohort-validation
+          path: ${{ inputs.output_root }}
+          retention-days: 30
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+          OUTPUT_ROOT: ${{ inputs.output_root }}
+        run: aws s3 sync "${OUTPUT_ROOT}" "${DATA_BUCKET_URI}/runs/stroke-finetune/$(date +%Y%m%dT%H%M%SZ)" --only-show-errors

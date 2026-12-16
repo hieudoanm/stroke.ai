@@ -1,0 +1,22 @@
+model:
+  spatial_patch_size: 714
+  time_patch_size: 2
+  max_spatial_patches: 128
+  max_time_patches: 8
+  embed_dim: 768
+  encoder_depth: 12
+  encoder_heads: 12
+  decoder_dim: 384
+  decoder_depth: 4
+  decoder_heads: 6
+  mask_ratio: 0.75
+training:
+  batch_size: 8 # per process; scale with data-parallel workers
+  learning_rate: 0.00015
+  weight_decay: 0.05
+  epochs: 100
+  warmup_steps: 2000
+  precision: bf16-mixed
+data:
+  window_timepoints: 16
+  split_by: participant_dataset

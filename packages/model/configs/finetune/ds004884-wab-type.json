@@ -1,0 +1,13 @@
+{
+  "experiment": "ds004884-wab-type",
+  "dataset_id": "ds004884",
+  "description": "Classify Western Aphasia Battery aphasia type from resting-state fMRI, demographics, assessment timing, and lesion-mask summaries.",
+  "tasks": ["rest"],
+  "include_lesion_covariates": true,
+  "covariates": ["sex", "age_at_stroke", "race", "wab_days"],
+  "target": {
+    "type": "classification",
+    "field": "wab_type",
+    "units": "WAB aphasia type"
+  }
+}

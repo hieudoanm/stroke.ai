@@ -1,0 +1,13 @@
+{
+  "spatial_patch_size": 714,
+  "time_patch_size": 2,
+  "max_spatial_patches": 128,
+  "max_time_patches": 8,
+  "embed_dim": 128,
+  "encoder_depth": 6,
+  "encoder_heads": 8,
+  "decoder_dim": 96,
+  "decoder_depth": 2,
+  "decoder_heads": 4,
+  "mask_ratio": 0.75
+}
