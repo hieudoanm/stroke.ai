@@ -47,7 +47,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: ${{ inputs.catalog_run_id != '' }}
         with:
           name: openneuro-fmri-catalog
@@ -105,7 +105,7 @@ jobs:
           print('shard_chunks=' + json.dumps(chunks))
           print('shard_count=' + str(len(indices)))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: preprocess-shard-plan
           path: artifacts/openneuro_fmri_shards.json
@@ -121,7 +121,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: preprocess-shard-plan
           path: artifacts
@@ -134,7 +134,7 @@ jobs:
             --shard-index 0 --output-root data/raw --workers 2
           uv run --no-sync --project packages/pipeline stroke-ai preprocess artifacts/openneuro_fmri_shards.json \
             --shard-index 0 --input-root data/raw --output-dir tensors/smoke
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: smoke-fmri-tensors
           path: tensors/smoke
@@ -155,7 +155,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: preprocess-shard-plan
           path: artifacts
