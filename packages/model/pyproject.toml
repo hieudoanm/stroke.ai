@@ -23,11 +23,11 @@ dependencies = [
 
 [project.optional-dependencies]
 data = ["nibabel==5.5.0"]
-dev = ["pytest==9.2.0", "ruff==0.17.7"]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
 all = [
   "nibabel==5.5.0",
   "pytest==9.2.0",
-  "ruff==0.17.7",
+  "ruff==0.17.8",
 ]
 
 [project.urls]
