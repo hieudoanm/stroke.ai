@@ -18,7 +18,7 @@ classifiers = [
 ]
 dependencies = [
   "numpy==2.5.5",
-  "torch==2.15.0",
+  "torch==2.16.0",
 ]
 
 [project.optional-dependencies]
